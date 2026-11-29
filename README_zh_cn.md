@@ -99,9 +99,9 @@
 
 命令行：
 
-    java -jar mcpack-deobfuscator.jar -check <输入.zip>
-    java -jar mcpack-deobfuscator.jar -deobfuscate <输入.zip> <输出.zip>
-    java -jar mcpack-deobfuscator.jar -obfuscate <输入.zip> <输出.zip>
+    java -jar mcpack-deobfuscator.jar --check <输入.zip>
+    java -jar mcpack-deobfuscator.jar --deobfuscate <输入.zip> <输出.zip>
+    java -jar mcpack-deobfuscator.jar --obfuscate <输入.zip> <输出.zip>
         [--name <none|upper|digit|random>] [--percent <0-100>]
         [--fake-dir <0-100>] [--eocd] [--crc] [--no-sizes]
         [--content|--content-png|--content-ogg|--content-json]
@@ -127,7 +127,7 @@
   被保护、实际却因拼写错误而没保护。
 - **示例**（保护一张图片，其余全部混淆 PNG）：
 
-    java -jar mcpack-deobfuscator.jar -obfuscate pack.zip out.zip \
+    java -jar mcpack-deobfuscator.jar --obfuscate pack.zip out.zip \
         --content-png --whitelist assets/minecraft/textures/item/diamond_sword.png
 
 界面语言跟随系统（中文 / 英文），可在窗口中切换；命令行输出为英文。
@@ -137,7 +137,7 @@
 被 PackSquash 混淆的资源包会被自动识别，并给出专门的 `check.packsquash`
 结论以及分项统计：
 
-    $ java -jar mcpack-deobfuscator.jar -check "pack.zip"
+    $ java -jar mcpack-deobfuscator.jar --check "pack.zip"
     verdict: check.packsquash
     entries=909 nameMismatch=908 sizeMismatch=908 crcFieldMismatch=0 fakeDirs=2 forgedEocd=true badCrc=906 unreadable=0 jvmReadable=true
     obfuscated=true png=675 ogg=6 json=124 crcFingerprint=906
@@ -148,7 +148,7 @@
 
 反混淆时既重建 ZIP 容器，也还原被混淆的文件内容，使提取出的文件真正可用：
 
-    $ java -jar mcpack-deobfuscator.jar -deobfuscate "pack.zip" out.zip
+    $ java -jar mcpack-deobfuscator.jar --deobfuscate "pack.zip" out.zip
     ok=909 skipped=0 fakeDirs=2 bytes=6272438
     content: pngFixed=676 oggFixed=6 jsonPrettified=125 nbtChecked=0 nbtBad=0
 
@@ -156,10 +156,10 @@
 
 ## 可选「检查配置文件」（绝不强制必须用）
 
-`-check` **可以完全不用任何配置**（全部检查开启）。可选传 `--config <file>`；简单的 **UTF-8 `key=value` `.properties`** 文件（无需 JSON schema、无必填 key、支持 `#`/`!` 注释、空行忽略）可单独覆盖各项检查。**不强制必须用配置文件**——纯 CLI 照常可用。
+`--check` **可以完全不用任何配置**（全部检查开启）。可选传 `--config <file>`；简单的 **UTF-8 `key=value` `.properties`** 文件（无需 JSON schema、无必填 key、支持 `#`/`!` 注释、空行忽略）可单独覆盖各项检查。**不强制必须用配置文件**——纯 CLI 照常可用。
 
-    java -jar mcpack-deobfuscator.jar -check pack.mcpack
-    java -jar mcpack-deobfuscator.jar -check pack.mcpack --config check.properties
+    java -jar mcpack-deobfuscator.jar --check pack.mcpack
+    java -jar mcpack-deobfuscator.jar --check pack.mcpack --config check.properties
 
 `check.properties`（所有 key 可选，默认 `true`；`check.strict` 默认 `false`）：
 
@@ -177,7 +177,7 @@
 
 校验配置文件（不检查压缩包）。拒绝：文件不存在、UTF-8 BOM、非法 UTF-8、U+FFFD、`key=value` 格式违规、重复 key、**未知 key**、非法布尔；成功时打印生效设置：
 
-    java -jar mcpack-deobfuscator.jar -check-config check.properties
+    java -jar mcpack-deobfuscator.jar --check-config check.properties
 
 这是**新增的可检查配置**；不会强迫你用它。（参考 `java-deobfuscator` 的可选 transformer，但**更简单，且不是强制 `--config`**。）
 

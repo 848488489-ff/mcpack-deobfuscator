@@ -4,7 +4,8 @@ plugins {
 }
 
 group = 'com.github._848488489_ff'
-version = '1.2.1'
+def __vj = new groovy.json.JsonSlurper().parse(file('version.json'))
+version = __vj.version
 
 // Compile to Java 8 bytecode (run with JDK 8+; JDK 8 is what we build with).
 sourceCompatibility = JavaVersion.VERSION_1_8
@@ -37,11 +38,11 @@ sourceSets {
 }
 
 application {
-    mainClassName = 'com.github._848488489_ff.mcpack_deobfuscator.McpackDeobfuscator'
+    mainClass = 'com.github._848488489_ff.mcpack_deobfuscator.McpackDeobfuscator'
 }
 
 jar {
-    archiveName = 'mcpack-deobfuscator.jar'
+    archiveFileName = 'mcpack-deobfuscator.jar'
     manifest {
         attributes 'Main-Class': 'com.github._848488489_ff.mcpack_deobfuscator.McpackDeobfuscator'
     }
