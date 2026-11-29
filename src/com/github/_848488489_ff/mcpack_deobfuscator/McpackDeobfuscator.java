@@ -66,9 +66,9 @@ import javax.swing.filechooser.FileNameExtensionFilter;
  * CRC perturbation, RNG seed) on top of named presets.
  *
  * Without arguments the Swing GUI is shown. Command-line modes:
- *   java -jar mcpack-deobfuscator.jar -deobfuscate <in.zip|mcpack> <out.zip|mcpack>
- *   java -jar mcpack-deobfuscator.jar -detect <in.zip>
- *   java -jar mcpack-deobfuscator.jar -obfuscate <in.zip|mcpack> <out.zip|mcpack> <preset>
+ *   java -jar mcpack-deobfuscator.jar --deobfuscate <in.zip|mcpack> <out.zip|mcpack>
+ *   java -jar mcpack-deobfuscator.jar --detect <in.zip|mcpack>
+ *   java -jar mcpack-deobfuscator.jar --obfuscate <in.zip|mcpack> <out.zip|mcpack> <preset>
  *       [--name <none|upper|digit|random>] [--percent <0-100>]
  *       [--eocd] [--crc] [--seed <n>]
  *
@@ -358,9 +358,9 @@ public class McpackDeobfuscator extends JFrame {
                 : Cursor.getDefaultCursor());
     }
 
-    // -----------------------------------------------------------------
+    // --
     // Shared helpers for file chooser and drag & drop.
-    // -----------------------------------------------------------------
+    // --
 
     private static void installDrop(JPanel panel, final JTextField field) {
         panel.setDropTarget(new DropTarget(panel, new DropTargetAdapter() {
@@ -421,9 +421,9 @@ public class McpackDeobfuscator extends JFrame {
         return sa.equals(sb);
     }
 
-    // -----------------------------------------------------------------
+    // --
     // Check (inspect) area.
-    // -----------------------------------------------------------------
+    // --
 
     private class CheckPanel extends JPanel implements Refreshable {
         private static final long serialVersionUID = 1L;
@@ -568,9 +568,9 @@ public class McpackDeobfuscator extends JFrame {
         }
     }
 
-    // -----------------------------------------------------------------
+    // --
     // Deobfuscate area.
-    // -----------------------------------------------------------------
+    // --
 
     private class DeobfuscatePanel extends JPanel implements Refreshable {
         private static final long serialVersionUID = 1L;
@@ -772,9 +772,9 @@ public class McpackDeobfuscator extends JFrame {
         }
     }
 
-    // -----------------------------------------------------------------
+    // --
     // Obfuscate area.
-    // -----------------------------------------------------------------
+    // --
 
     private class ObfuscatePanel extends JPanel implements Refreshable {
         private static final long serialVersionUID = 1L;
@@ -1128,18 +1128,18 @@ public class McpackDeobfuscator extends JFrame {
         }
     }
 
-    // -----------------------------------------------------------------
+    // --
     // Entry point.
-    // -----------------------------------------------------------------
+    // --
 
     public static void main(String[] args) throws Exception {
-        // Extract -lang/--lang and the standalone -cli flag; everything else
+        // Extract --lang and the standalone --cli flag; everything else
         // keeps its order so CLI commands can appear anywhere (not just args[0]).
         String lang = "english";
         boolean wantCli = false;
         List<String> rest = new ArrayList<String>();
         for (int i = 0; i < args.length; i++) {
-            if ("--lang".equals(args[i]) || "-lang".equals(args[i])) {
+            if ("--lang".equals(args[i])) {
                 if (i + 1 < args.length) {
                     String v = args[i + 1].toLowerCase(java.util.Locale.ROOT);
                     if (v.startsWith("chinese")) {
@@ -1149,7 +1149,7 @@ public class McpackDeobfuscator extends JFrame {
                     }
                     i++;
                 }
-            } else if ("-cli".equals(args[i])) {
+            } else if ("--cli".equals(args[i])) {
                 wantCli = true;
             } else {
                 rest.add(args[i]);
@@ -1157,12 +1157,12 @@ public class McpackDeobfuscator extends JFrame {
         }
         String[] cargs = rest.toArray(new String[0]);
 
-        // CLI mode: an explicit -cli flag, or any recognized CLI command.
+        // CLI mode: an explicit --cli flag, or any recognized CLI command.
         if (cargs.length > 0 && dispatchCli(cargs, lang)) {
             return;
         }
         if (wantCli) {
-            // -cli given but no command: show usage instead of the GUI.
+            // --cli given but no command: show usage instead of the GUI.
             printHelp(lang);
             return;
         }
@@ -1182,40 +1182,39 @@ public class McpackDeobfuscator extends JFrame {
      * (help / update / version / deobfuscate / detect / check / obfuscate).
      */
     private static boolean dispatchCli(String[] args, String lang) throws Exception {
-        if (args.length >= 1 && ("-help".equals(args[0]) || "--help".equals(args[0])
-                || "-h".equals(args[0]))) {
+        if (args.length >= 1 && "--help".equals(args[0])) {
             printHelp(lang);
             return true;
         }
-        if (args.length >= 1 && ("-update".equals(args[0]) || "--update".equals(args[0]))) {
+        if (args.length >= 1 && "--update".equals(args[0])) {
             checkUpdate(lang);
             return true;
         }
-        if (args.length >= 1 && "-version".equals(args[0])) {
-            System.out.println("McpackDeobfuscator " + VERSION + " (" + GITHUB_URL + ")");
+        if (args.length >= 1 && "--version".equals(args[0])) {
+            System.out.println("mcpack-deobfuscator " + VERSION + " (" + GITHUB_URL + ")");
             return true;
         }
-        if (args.length >= 1 && ("-deobfuscate".equals(args[0]))) {
+        if (args.length >= 1 && "--deobfuscate".equals(args[0])) {
             if (args.length < 3) {
-                System.err.println("usage: -deobfuscate <in.zip|mcpack> <out.zip|mcpack>");
+                System.err.println("usage: --deobfuscate <in.zip|mcpack> <out.zip|mcpack>");
                 System.exit(2);
             }
             requireInput(Paths.get(args[1]));
             runCliDeobfuscate(Paths.get(args[1]), Paths.get(args[2]));
             return true;
         }
-        if (args.length >= 1 && "-detect".equals(args[0])) {
+        if (args.length >= 1 && "--detect".equals(args[0])) {
             if (args.length < 2) {
-                System.err.println("usage: -detect <in.zip>");
+                System.err.println("usage: --detect <in.zip|mcpack>");
                 System.exit(2);
             }
             requireInput(Paths.get(args[1]));
             runCliDetect(Paths.get(args[1]));
             return true;
         }
-        if (args.length >= 1 && "-check".equals(args[0])) {
+        if (args.length >= 1 && "--check".equals(args[0])) {
             if (args.length < 2) {
-                System.err.println("usage: -check <in.zip|mcpack> [--config <file>]");
+                System.err.println("usage: --check <in.zip|mcpack> [--config <file>]");
                 System.exit(2);
             }
             requireInput(Paths.get(args[1]));
@@ -1228,17 +1227,17 @@ public class McpackDeobfuscator extends JFrame {
             runCliCheck(Paths.get(args[1]), opts);
             return true;
         }
-        if (args.length >= 1 && "-check-config".equals(args[0])) {
+        if (args.length >= 1 && "--check-config".equals(args[0])) {
             if (args.length < 2) {
-                System.err.println("usage: -check-config <file>");
+                System.err.println("usage: --check-config <file>");
                 System.exit(2);
             }
             runCliCheckConfig(Paths.get(args[1]));
             return true;
         }
-        if (args.length >= 1 && "-obfuscate".equals(args[0])) {
+        if (args.length >= 1 && "--obfuscate".equals(args[0])) {
             if (args.length < 3) {
-                System.err.println("usage: -obfuscate <in.zip|mcpack> <out.zip|mcpack> "
+                System.err.println("usage: --obfuscate <in.zip|mcpack> <out.zip|mcpack> "
                         + "[--name <none|upper|digit|random>] [--percent <0-100>] "
                         + "[--fake-dir <0-100>] [--eocd] [--crc] [--no-sizes] "
                         + "[--content|--content-png|--content-ogg|--content-json] "
@@ -1434,14 +1433,14 @@ public class McpackDeobfuscator extends JFrame {
             System.out.println();
             System.out.println("用法:");
             System.out.println("  java -jar mcpack-deobfuscator.jar                          启动图形界面");
-            System.out.println("  java -jar mcpack-deobfuscator.jar -cli <命令> [参数]          强制命令行模式(不启动图形界面)");
-            System.out.println("  java -jar mcpack-deobfuscator.jar -help                     显示本帮助(关于)");
-            System.out.println("  java -jar mcpack-deobfuscator.jar -version                  显示版本");
-            System.out.println("  java -jar mcpack-deobfuscator.jar -update                   检查更新(GitHub API,无需令牌)");
-            System.out.println("  java -jar mcpack-deobfuscator.jar -check <输入.zip|mcpack>         检查压缩包");
-            System.out.println("  java -jar mcpack-deobfuscator.jar -deobfuscate <输入.zip|mcpack> <输出.zip|mcpack>  反混淆资源包");
-            System.out.println("  java -jar mcpack-deobfuscator.jar -detect <输入.zip>        检测内容混淆");
-            System.out.println("  java -jar mcpack-deobfuscator.jar -obfuscate <输入.zip|mcpack> <输出.zip|mcpack> [选项]  施加混淆");
+            System.out.println("  java -jar mcpack-deobfuscator.jar --cli <命令> [参数]          强制命令行模式(不启动图形界面)");
+            System.out.println("  java -jar mcpack-deobfuscator.jar --help                     显示本帮助(关于)");
+            System.out.println("  java -jar mcpack-deobfuscator.jar --version                  显示版本");
+            System.out.println("  java -jar mcpack-deobfuscator.jar --update                   检查更新(GitHub API)");
+            System.out.println("  java -jar mcpack-deobfuscator.jar --check <输入.zip|mcpack>         检查压缩包");
+            System.out.println("  java -jar mcpack-deobfuscator.jar --deobfuscate <输入.zip|mcpack> <输出.zip|mcpack>  反混淆资源包");
+            System.out.println("  java -jar mcpack-deobfuscator.jar --detect <输入.zip|mcpack>        检测内容混淆");
+            System.out.println("  java -jar mcpack-deobfuscator.jar --obfuscate <输入.zip|mcpack> <输出.zip|mcpack> [选项]  施加混淆");
             System.out.println();
             System.out.println("混淆选项:");
             System.out.println("  --name <none|upper|digit|random>     改名方式(默认 upper)");
@@ -1454,7 +1453,7 @@ public class McpackDeobfuscator extends JFrame {
             System.out.println("  --content-png|--content-ogg|--content-json  只混淆一种内容类型");
             System.out.println("  --seed <n>                           随机种子(十进制或 0x 十六进制,0..2^64-1)");
             System.out.println("  --whitelist <a,b,c>                  白名单(精确名或路径前缀,逗号分隔)");
-            System.out.println("  -lang|--lang <chinese|english>           \u8f93\u51fa\u8bed\u8a00(\u9ed8\u8ba4 english;chinese \u4e0d\u63a8\u8350)");
+            System.out.println("  --lang <chinese|english>           \u8f93\u51fa\u8bed\u8a00(\u9ed8\u8ba4 english;chinese \u4e0d\u63a8\u8350)");
             System.out.println();
             System.out.println("关于:");
             System.out.println("  许可证: Unlicense(公有领域)");
@@ -1467,15 +1466,15 @@ public class McpackDeobfuscator extends JFrame {
             System.out.println();
             System.out.println("Usage:");
             System.out.println("  java -jar mcpack-deobfuscator.jar                        Start the GUI");
-            System.out.println("  java -jar mcpack-deobfuscator.jar -cli <command> [args]    Force CLI mode (no GUI)");
-            System.out.println("  java -jar mcpack-deobfuscator.jar -help                   Show this help (about)");
-            System.out.println("  java -jar mcpack-deobfuscator.jar -version                Show version");
-            System.out.println("  java -jar mcpack-deobfuscator.jar -update                 Check for updates (GitHub API, no token)");
-            System.out.println("  java -jar mcpack-deobfuscator.jar -check <in.zip|mcpack> [--config <file>]   Inspect an archive (optional config)");
-            System.out.println("  java -jar mcpack-deobfuscator.jar -check-config <file>       Validate a check-configuration file");
-            System.out.println("  java -jar mcpack-deobfuscator.jar -deobfuscate <in.zip|mcpack> <out.zip|mcpack>   Deobfuscate a protected resource pack");
-            System.out.println("  java -jar mcpack-deobfuscator.jar -detect <in.zip>        Detect PackSquash obfuscation");
-            System.out.println("  java -jar mcpack-deobfuscator.jar -obfuscate <in.zip|mcpack> <out.zip|mcpack> [options]   Re-apply obfuscation");
+            System.out.println("  java -jar mcpack-deobfuscator.jar --cli <command> [args]    Force CLI mode (no GUI)");
+            System.out.println("  java -jar mcpack-deobfuscator.jar --help                   Show this help (about)");
+            System.out.println("  java -jar mcpack-deobfuscator.jar --version                Show version");
+            System.out.println("  java -jar mcpack-deobfuscator.jar --update                 Check for updates (GitHub API)");
+            System.out.println("  java -jar mcpack-deobfuscator.jar --check <in.zip|mcpack> [--config <file>]   Inspect an archive (optional config)");
+            System.out.println("  java -jar mcpack-deobfuscator.jar --check-config <file>       Validate a check-configuration file");
+            System.out.println("  java -jar mcpack-deobfuscator.jar --deobfuscate <in.zip|mcpack> <out.zip|mcpack>   Deobfuscate a protected resource pack");
+            System.out.println("  java -jar mcpack-deobfuscator.jar --detect <in.zip|mcpack>        Detect PackSquash obfuscation");
+            System.out.println("  java -jar mcpack-deobfuscator.jar --obfuscate <in.zip|mcpack> <out.zip|mcpack> [options]   Re-apply obfuscation");
             System.out.println();
             System.out.println("Obfuscate options:");
             System.out.println("  --name <none|upper|digit|random>   Name rewrite mode (default upper)");
@@ -1488,7 +1487,7 @@ public class McpackDeobfuscator extends JFrame {
             System.out.println("  --content-png|--content-ogg|--content-json   Obfuscate one content type");
             System.out.println("  --seed <n>                         RNG seed (decimal or 0x-hex, 0..2^64-1)");
             System.out.println("  --whitelist <a,b,c>                Entries (exact name or path prefix) untouched");
-            System.out.println("  -lang|--lang <chinese|english>            Output language (default english; chinese not recommended)");
+            System.out.println("  --lang <chinese|english>            Output language (default english; chinese not recommended)");
             System.out.println();
             System.out.println("About:");
             System.out.println("  License: Unlicense (public domain)");
@@ -1555,7 +1554,7 @@ public class McpackDeobfuscator extends JFrame {
         conn.setConnectTimeout(10000);
         conn.setReadTimeout(10000);
         conn.setRequestProperty("Accept", "application/vnd.github+json");
-        conn.setRequestProperty("User-Agent", "McpackDeobfuscator/" + VERSION);
+        conn.setRequestProperty("User-Agent", "mcpack-deobfuscator/" + VERSION);
         return conn;
     }
 
