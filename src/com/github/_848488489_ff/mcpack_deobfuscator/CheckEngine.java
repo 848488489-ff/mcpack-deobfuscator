@@ -324,7 +324,7 @@ public final class CheckEngine {
 
         // 3b. Summarize content-obfuscation feature findings.
         if (o.packsquash && (r.packSquashCrcFingerprint > 0 || r.packSquashPng > 0
-                || r.packSquashOgg > 0)) {
+                || r.packSquashOgg > 0 || r.packSquashJson > 0)) {
             r.contentObfuscation = true;
             if (r.packSquashPng > 0) {
                 r.details.add(Lang.tr(lang, "check.packsquash.png",
@@ -336,9 +336,10 @@ public final class CheckEngine {
             if (r.packSquashCrcFingerprint > 0) {
                 r.details.add(Lang.tr(lang, "check.packsquash.crc", r.packSquashCrcFingerprint));
             }
-            if (r.packSquashJson > 0) {
-                r.details.add(Lang.tr(lang, "check.packsquash.json", r.packSquashJson));
-            }
+        }
+        // JSON-minified (PackSquash) finding, printed independently (also for JSON-only packs).
+        if (o.packsquash && r.packSquashJson > 0) {
+            r.details.add(Lang.tr(lang, "check.packsquash.json", r.packSquashJson));
         }
 
         // 4. Verdict. Protection features take precedence: a protected archive
@@ -347,15 +348,18 @@ public final class CheckEngine {
         boolean protection = (o.metadata && (r.nameMismatch > 0 || r.sizeMismatch > 0 || r.crcFieldMismatch > 0))
                 || (o.fakeDirs && r.fakeDirs > 0)
                 || (o.forgedEocd && r.forgedEocdAt0);
-        if (o.packsquash && r.contentObfuscation) {
+        boolean anyFinding = protection || r.contentObfuscation || r.badCrc > 0
+                || r.unreadable > 0 || !r.jvmReadable;
+        if (o.strict && anyFinding) {
+            // check.strict: any finding -> damaged verdict
+            r.verdictKey = "check.damaged";
+        } else if (o.packsquash && r.contentObfuscation) {
             r.verdictKey = "check.packsquash";
         } else if (protection) {
             r.verdictKey = "check.protected";
         } else if (!r.jvmReadable || r.unreadable > 0) {
             r.verdictKey = "check.damaged";
         } else if (o.crc && r.badCrc > 0) {
-            r.verdictKey = "check.damaged";
-        } else if (o.strict && (protection || r.badCrc > 0 || r.unreadable > 0 || r.contentObfuscation)) {
             r.verdictKey = "check.damaged";
         } else {
             r.verdictKey = "check.ok";

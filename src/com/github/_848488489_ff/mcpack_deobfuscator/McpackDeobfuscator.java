@@ -1220,8 +1220,17 @@ public class McpackDeobfuscator extends JFrame {
             requireInput(Paths.get(args[1]));
             CheckOptions opts = CheckOptions.defaults();
             for (int i = 2; i < args.length; i++) {
-                if ("--config".equals(args[i]) && i + 1 < args.length) {
-                    opts = CheckConfig.load(Paths.get(args[++i]));
+                if ("--config".equals(args[i])) {
+                    if (i + 1 >= args.length) {
+                        System.err.println("usage: --check <in.zip|mcpack> [--config <file>]");
+                        System.exit(2);
+                    }
+                    try {
+                        opts = CheckConfig.load(Paths.get(args[++i]));
+                    } catch (CheckConfig.ConfigException e) {
+                        System.err.println("invalid check configuration file: " + e.getMessage());
+                        System.exit(1);
+                    }
                 }
             }
             runCliCheck(Paths.get(args[1]), opts);
@@ -1498,7 +1507,7 @@ public class McpackDeobfuscator extends JFrame {
 
     /**
      * Check for a newer release against the GitHub API. The request is
-     * anonymous: no token is used or accepted, only the public
+     * anonymous (no credentials, no Authorization header), only the public
      * {@code releases/latest} endpoint.
      */
     private static void checkUpdate(String lang) {
@@ -1507,7 +1516,7 @@ public class McpackDeobfuscator extends JFrame {
         String err = null;
         try {
             URL url = new URL("https://api.github.com/repos/848488489-ff/mcpack-deobfuscator/releases/latest");
-            // No Authorization header anywhere: anonymous request, no token.
+            // No Authorization header anywhere: anonymous request.
             // TLS validation failures are reported as errors, never bypassed.
             HttpURLConnection conn = openConn(url);
             int code = conn.getResponseCode();

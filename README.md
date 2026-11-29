@@ -105,9 +105,9 @@ pick one with the file chooser):
 
 Command line:
 
-    java -jar mcpack-deobfuscator.jar -check <in.zip>
-    java -jar mcpack-deobfuscator.jar -deobfuscate <in.zip> <out.zip>
-    java -jar mcpack-deobfuscator.jar -obfuscate <in.zip> <out.zip>
+    java -jar mcpack-deobfuscator.jar --check <in.zip>
+    java -jar mcpack-deobfuscator.jar --deobfuscate <in.zip> <out.zip>
+    java -jar mcpack-deobfuscator.jar --obfuscate <in.zip> <out.zip>
         [--name <none|upper|digit|random>] [--percent <0-100>]
         [--fake-dir <0-100>] [--eocd] [--crc] [--no-sizes]
         [--content|--content-png|--content-ogg|--content-json]
@@ -138,7 +138,7 @@ obfuscation.
   typo left it unprotected.
 - **Example** (protect an image texture, obfuscate everything else's PNG):
 
-    java -jar mcpack-deobfuscator.jar -obfuscate pack.zip out.zip \
+    java -jar mcpack-deobfuscator.jar --obfuscate pack.zip out.zip \
         --content-png --whitelist assets/minecraft/textures/item/diamond_sword.png
 
 The UI language follows the system locale (Chinese / English) and can be
@@ -149,7 +149,7 @@ changed from the window; the command-line output is English.
 PackSquash obfuscated packs are recognised automatically and reported
 with the dedicated `check.packsquash` verdict plus a per-feature summary:
 
-    $ java -jar mcpack-deobfuscator.jar -check "pack.zip"
+    $ java -jar mcpack-deobfuscator.jar --check "pack.zip"
     verdict: check.packsquash
     entries=909 nameMismatch=908 sizeMismatch=908 crcFieldMismatch=0 fakeDirs=2 forgedEocd=true badCrc=906 unreadable=0 jvmReadable=true
     obfuscated=true png=675 ogg=6 json=124 crcFingerprint=906
@@ -161,7 +161,7 @@ with the dedicated `check.packsquash` verdict plus a per-feature summary:
 Deobfuscating then rebuilds the ZIP container and fixes the obfuscated file
 contents, so the extracted files actually open:
 
-    $ java -jar mcpack-deobfuscator.jar -deobfuscate "pack.zip" out.zip
+    $ java -jar mcpack-deobfuscator.jar --deobfuscate "pack.zip" out.zip
     ok=909 skipped=0 fakeDirs=2 bytes=6272438
     content: pngFixed=676 oggFixed=6 jsonPrettified=125 nbtChecked=0 nbtBad=0
 
@@ -170,10 +170,10 @@ zero.
 
 ## Optional check configuration file (never required)
 
-`-check` can run with **no configuration at all** (every check enabled). Optionally pass `--config <file>`; a simple UTF-8 `key=value` **`.properties`** file (no JSON schema, no required keys, `#`/`!` comments, blank lines ignored) overrides individual checks. **A configuration file is never required** — pure CLI still works.
+`--check` can run with **no configuration at all** (every check enabled). Optionally pass `--config <file>`; a simple UTF-8 `key=value` **`.properties`** file (no JSON schema, no required keys, `#`/`!` comments, blank lines ignored) overrides individual checks. **A configuration file is never required** — pure CLI still works.
 
-    java -jar mcpack-deobfuscator.jar -check pack.mcpack
-    java -jar mcpack-deobfuscator.jar -check pack.mcpack --config check.properties
+    java -jar mcpack-deobfuscator.jar --check pack.mcpack
+    java -jar mcpack-deobfuscator.jar --check pack.mcpack --config check.properties
 
 `check.properties` (all keys optional, default `true`; `check.strict` default `false`):
 
@@ -191,7 +191,7 @@ zero.
 
 Validate a configuration file (without checking an archive). Rejects missing file, UTF-8 BOM, malformed UTF-8, U+FFFD, `key=value` violations, duplicate keys, **unknown keys**, invalid booleans; prints effective settings on success:
 
-    java -jar mcpack-deobfuscator.jar -check-config check.properties
+    java -jar mcpack-deobfuscator.jar --check-config check.properties
 
 This checkable configuration is *added*; nothing forces you to use it. (Inspired by `java-deobfuscator`'s selectable transformers, but **simpler and not a required `--config`**.)
 
