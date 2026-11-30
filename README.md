@@ -24,14 +24,12 @@
 </p>
 
 mcpack-deobfuscator is a **Java** command-line and GUI tool that deobfuscates
-**Minecraft Bedrock edition resource packs (mcpack)** that have been protected or obfuscated by
+**Minecraft resource packs** that have been protected or obfuscated by
 tools such as **PackSquash**. Such packs cannot be opened by strict extractors
 (7-Zip, WinRAR, Windows Explorer, Python's `zipfile`) even though the game
 itself reads them fine. This tool detects the obfuscation, rebuilds a clean
 archive, and deobfuscates the obfuscated file contents so the extracted files
 actually open again.
-
-**mcpack is just a ZIP**: a `.mcpack` file is a Minecraft Bedrock edition resource pack that is a normal ZIP with a `.mcpack` extension; `.zip` resource packs work too. Input and output may use `.mcpack` or `.zip`, and the output keeps the input extension.
 
 It also offers an integrity **check** and a tunable **obfuscate** mode (the
 inverse of deobfuscate) for producing such packs deliberately.
