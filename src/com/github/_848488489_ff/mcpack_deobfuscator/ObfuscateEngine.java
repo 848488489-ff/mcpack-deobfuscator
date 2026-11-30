@@ -208,8 +208,22 @@ public final class ObfuscateEngine {
                 boolean doName = opts.nameMode != ObfuscateOptions.NameMode.NONE
                         && rnd.nextInt(100) < opts.namePercent;
                 if (doName) {
+                    int nameStart = (int) lho + 30;
+                    // Preserve the file extension and any non-ASCII (e.g. UTF-8
+                    // Chinese) bytes; rename only the base name, keeping total
+                    // length so the byte offsets and structure stay valid.
+                    int dot = -1;
                     for (int k = 0; k < lnlen; k++) {
-                        b[(int) lho + 30 + k] = mutate(b[(int) lho + 30 + k], opts.nameMode, rnd);
+                        byte ch = b[nameStart + k];
+                        if (ch == '.') {
+                            dot = k;
+                        } else if (ch == '/' || ch == '\\') {
+                            dot = -1; // extension only after the last path separator
+                        }
+                    }
+                    int baseLen = dot >= 0 ? dot : lnlen;
+                    for (int k = 0; k < baseLen; k++) {
+                        b[nameStart + k] = mutate(b[nameStart + k], opts.nameMode, rnd);
                     }
                     modified++;
                 }
