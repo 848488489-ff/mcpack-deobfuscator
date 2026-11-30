@@ -1437,7 +1437,7 @@ public class McpackDeobfuscator extends JFrame {
         if (zh) {
             System.out.println("== " + loadMetaLang("name", true, "\u6211\u7684\u4e16\u754c\u8d44\u6e90\u5305\u53cd\u6df7\u6dc6\u5de5\u5177") + " ==");
             System.out.println(loadMetaLang("description", true,
-                    "\u53cd\u6df7\u6dc6\u88ab PackSquash\u5de5\u5177\u6df7\u6dc6/\u4fdd\u62a4\u7684 Minecraft \u8d44\u6e90\u5305\uff08mcpack\uff09\uff0c\u5e76\u6821\u9a8c\u5176\u5b8c\u6574\u6027\u3002"));
+                    "\u53cd\u6df7\u6dc6\u88ab PackSquash\u5de5\u5177\u6df7\u6dc6/\u4fdd\u62a4\u7684 Minecraft \u8d44\u6e90\u5305\uff0c\u5e76\u6821\u9a8c\u5176\u5b8c\u6574\u6027\u3002"));
             System.out.println("注意: 中文输出不推荐,请优先使用英文。");
             System.out.println();
             System.out.println("用法:");
@@ -1471,7 +1471,7 @@ public class McpackDeobfuscator extends JFrame {
         } else {
             System.out.println("== " + loadMetaLang("name", false, "mcpack-deobfuscator") + " ==");
             System.out.println(loadMetaLang("description", false,
-                    "Deobfuscate Minecraft resource packs (mcpack) protected or obfuscated by PackSquash tools, and verify their integrity."));
+                    "Deobfuscate Minecraft resource packs protected or obfuscated by PackSquash tools, and verify their integrity."));
             System.out.println();
             System.out.println("Usage:");
             System.out.println("  java -jar mcpack-deobfuscator.jar                        Start the GUI");
