@@ -3,6 +3,7 @@ package com.github._848488489_ff.mcpack_deobfuscator;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.PushbackInputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -56,6 +57,8 @@ public final class DeobfuscateEngine {
         public int nbtChecked = 0;
         /** NBT files that failed structural validation. */
         public int nbtBad = 0;
+        /** Generated fake (decoy) files detected and skipped. */
+        public int decoysRemoved = 0;
         /** Per-entry problems encountered during deobfuscation. */
         public final List<String> warnings = new ArrayList<String>();
     }
@@ -144,16 +147,39 @@ public final class DeobfuscateEngine {
                     }
                 }
 
-                try {
+                try (InputStream raw = zf.getInputStream(e)) {
+                    // Detect generated decoy files by their leading marker and
+                    // drop them (they are not part of the original pack).
+                    PushbackInputStream pin = new PushbackInputStream(
+                            raw, ObfuscateEngine.DECOY_MAGIC.length);
+                    byte[] head = new byte[ObfuscateEngine.DECOY_MAGIC.length];
+                    int got = 0;
+                    while (got < head.length) {
+                        int n = pin.read(head, got, head.length - got);
+                        if (n < 0) {
+                            break;
+                        }
+                        got += n;
+                    }
+                    if (got == head.length
+                            && java.util.Arrays.equals(head, ObfuscateEngine.DECOY_MAGIC)) {
+                        res.decoysRemoved++;
+                        done++;
+                        if (progress != null) {
+                            progress.update(done, total);
+                        }
+                        continue;
+                    }
+                    if (got > 0) {
+                        pin.unread(head, 0, got);
+                    }
                     ZipEntry out = new ZipEntry(name);
                     out.setMethod(ZipEntry.DEFLATED);
                     // Intentionally do NOT copy time / extra / comment /
                     // external attributes: let ZipOutputStream regenerate a
                     // fully consistent set of metadata.
                     zos.putNextEntry(out);
-                    try (InputStream in = zf.getInputStream(e)) {
-                        writeDeobfuscated(in, zos, name, res);
-                    }
+                    writeDeobfuscated(pin, zos, name, res);
                     zos.closeEntry();
                     res.ok++;
                 } catch (Exception ex) {

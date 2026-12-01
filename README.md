@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="version.json"><img src="https://img.shields.io/badge/version-1.2.5-blue.svg" alt="Version 1.2.5"></a>
+  <a href="version.json"><img src="https://img.shields.io/badge/version-1.2.6-blue.svg" alt="Version 1.2.6"></a>
   <img src="https://img.shields.io/badge/license-Unlicense-lightgrey.svg" alt="License: Unlicense">
   <img src="https://img.shields.io/badge/JDK-8+-orange.svg" alt="JDK 8+">
   <img src="https://img.shields.io/badge/build-passing-brightgreen.svg" alt="Build passing">
