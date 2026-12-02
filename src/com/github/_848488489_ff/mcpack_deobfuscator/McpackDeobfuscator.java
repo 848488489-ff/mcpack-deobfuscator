@@ -743,9 +743,6 @@ public class McpackDeobfuscator extends JFrame {
                         appendLog(trf("deobfuscate.done", r.ok, r.skipped, r.fakeDirs, r.bytes));
                         appendLog(trf("deobfuscate.content",
                                 r.pngFixed, r.oggFixed, r.jsonPrettified, r.nbtChecked, r.nbtBad));
-                        if (r.decoysRemoved > 0) {
-                            appendLog(trf("deobfuscate.decoys", r.decoysRemoved));
-                        }
                         appendLog(trf("deobfuscate.elapsed", (System.nanoTime() - startNanos) / 1e9));
                         if (!r.warnings.isEmpty()) {
                             appendLog(tr("warnings.header"));
@@ -1112,9 +1109,6 @@ public class McpackDeobfuscator extends JFrame {
                             appendLog(trf("obfuscate.content",
                                     r.pngObfuscated, r.oggObfuscated, r.jsonMinified));
                         }
-                        if (r.fakeFiles > 0) {
-                            appendLog(trf("obfuscate.fakefiles", r.fakeFiles));
-                        }
                         appendLog(trf("obfuscate.elapsed", (System.nanoTime() - startNanos) / 1e9));
                         appendLog("");
                         appendLog(trf("status.done", output.toString()));
@@ -1256,7 +1250,7 @@ public class McpackDeobfuscator extends JFrame {
                         + "[--name <none|upper|digit|random>] [--percent <0-100>] "
                         + "[--fake-dir <0-100>] [--eocd] [--crc] [--no-sizes] "
                         + "[--content|--content-png|--content-ogg|--content-json] "
-                        + "[--seed <n>] [--whitelist <a,b,c>] [--fake-files <n>]");
+                        + "[--seed <n>] [--whitelist <a,b,c>]");
                 System.exit(2);
             }
             runCliObfuscate(args);
@@ -1281,7 +1275,7 @@ public class McpackDeobfuscator extends JFrame {
         System.out.println("content: pngFixed=" + r.pngFixed + " oggFixed=" + r.oggFixed
                 + " jsonPrettified=" + r.jsonPrettified
                 + " nbtChecked=" + r.nbtChecked + " nbtBad=" + r.nbtBad
-                + " decoys=" + r.decoysRemoved);
+               );
         for (String w : r.warnings) {
             System.out.println("WARN " + w);
         }
@@ -1384,11 +1378,6 @@ public class McpackDeobfuscator extends JFrame {
                         opts.whitelist.add(part.trim());
                     }
                 }
-            } else if ("--fake-files".equals(a) && i + 1 < args.length) {
-                opts.fakeFileCount = Integer.parseInt(args[++i]);
-                if (opts.fakeFileCount < 0) {
-                    opts.fakeFileCount = 0;
-                }
             }
         }
 
@@ -1415,7 +1404,7 @@ public class McpackDeobfuscator extends JFrame {
         System.out.println("entries=" + r.entries + " modified=" + r.modified
                 + " bytes=" + r.bytes);
         System.out.println("content: png=" + r.pngObfuscated + " ogg=" + r.oggObfuscated
-                + " json=" + r.jsonMinified + " fakeFiles=" + r.fakeFiles);
+                + " json=" + r.jsonMinified);
         double sec = (System.nanoTime() - t0) / 1e9;
         System.out.println(String.format(java.util.Locale.ROOT, "elapsed: %.2f s", sec));
         System.out.println("done: " + output.toAbsolutePath());
@@ -1474,7 +1463,6 @@ public class McpackDeobfuscator extends JFrame {
             System.out.println("  --content-png|--content-ogg|--content-json  只混淆一种内容类型");
             System.out.println("  --seed <n>                           随机种子(十进制或 0x 十六进制,0..2^64-1)");
             System.out.println("  --whitelist <a,b,c>                  白名单(精确名或路径前缀,逗号分隔)");
-            System.out.println("  --fake-files <n>                   \u751f\u6210 N \u4e2a\u968f\u673a\u5047\u6587\u4ef6(\u9ed8\u8ba4 8, 0=\u5173\u95ed)");
             System.out.println("  --lang <chinese|english>           \u8f93\u51fa\u8bed\u8a00(\u9ed8\u8ba4 english;chinese \u4e0d\u63a8\u8350)");
             System.out.println();
             System.out.println("关于:");
@@ -1509,7 +1497,6 @@ public class McpackDeobfuscator extends JFrame {
             System.out.println("  --content-png|--content-ogg|--content-json   Obfuscate one content type");
             System.out.println("  --seed <n>                         RNG seed (decimal or 0x-hex, 0..2^64-1)");
             System.out.println("  --whitelist <a,b,c>                Entries (exact name or path prefix) untouched");
-            System.out.println("  --fake-files <n>                   Generate N random fake files (default 8, 0=off)");
             System.out.println("  --lang <chinese|english>            Output language (default english; chinese not recommended)");
             System.out.println();
             System.out.println("About:");
