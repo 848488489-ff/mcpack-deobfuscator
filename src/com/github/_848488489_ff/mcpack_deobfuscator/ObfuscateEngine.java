@@ -34,18 +34,6 @@ import java.util.zip.ZipOutputStream;
  */
 public final class ObfuscateEngine {
 
-    /** Marker embedded in generated fake files so deobfuscate can remove them. */
-    static final byte[] DECOY_MAGIC = "MCPACK_DECOY_FILE_1".getBytes(StandardCharsets.UTF_8);
-
-    /** Real resource / code / archive extensions never used for generated fake files. */
-    private static final java.util.Set<String> REAL_EXTS =
-            java.util.Collections.unmodifiableSet(new java.util.HashSet<String>(java.util.Arrays.asList(
-                    "json", "png", "py", "mcmeta", "ogg", "oga", "jpg", "jpeg", "gif", "bmp", "tga",
-                    "webp", "svg", "wav", "mp3", "flac", "nbt", "mcfunction", "lang", "txt", "md",
-                    "xml", "yaml", "yml", "properties", "class", "java", "jar", "zip", "mcpack",
-                    "mcaddon", "mrpack", "exe", "dll", "so", "dylib", "sh", "bat", "ps1", "html",
-                    "css", "js", "csv", "log", "ini", "cfg", "toml", "lock")));
-
     private ObfuscateEngine() {
     }
 
@@ -86,8 +74,6 @@ public final class ObfuscateEngine {
         public boolean obfuscateJson = false;
         /** RNG seed for reproducible output. */
         public long seed = 0x5EEDL;
-        /** Number of random fake files to generate (0 disables). */
-        public int fakeFileCount = 8;
         /** Entry names (or path prefixes) left untouched by protection. */
         public final List<String> whitelist = new ArrayList<String>();
 
@@ -109,8 +95,6 @@ public final class ObfuscateEngine {
         public int oggObfuscated = 0;
         /** JSON files that were minified. */
         public int jsonMinified = 0;
-        /** Random fake files generated. */
-        public int fakeFiles = 0;
         /** Total bytes of the obfuscated archive. */
         public long bytes = 0;
         /** Whitelist entries that do not exist in the source archive. */
@@ -175,7 +159,6 @@ public final class ObfuscateEngine {
         //    container stays internally consistent and only the stored file
         //    bytes differ. The content RNG is seeded independently so the
         //    metadata perturbation below stays reproducible on its own.
-        int resultFakeFiles = 0;
         Random contentRnd = new Random(opts.seed ^ 0x0B0B5EEDL);
         int[] obfCount = new int[3]; // png, ogg, json
         ByteArrayOutputStream norm = new ByteArrayOutputStream();
@@ -192,42 +175,6 @@ public final class ObfuscateEngine {
                 zos.closeEntry();
             }
 
-            // Generate decoy files with random, non-real extensions. Their names
-            // never overlap an existing entry; a magic marker lets the
-            // deobfuscate side remove them later.
-            Random decoyRnd = new Random(opts.seed ^ 0xDEC0F17AL);
-            java.util.Set<String> used = new java.util.HashSet<String>();
-            for (String n : names) {
-                used.add(n.toLowerCase(java.util.Locale.ROOT));
-            }
-            int generated = 0;
-            for (int i = 0; i < opts.fakeFileCount; i++) {
-                String name = null;
-                for (int tries = 0; tries < 100; tries++) {
-                    String candidate = randomName(decoyRnd) + "." + randomExt(decoyRnd);
-                    String ext = candidate.substring(candidate.lastIndexOf('.') + 1)
-                            .toLowerCase(java.util.Locale.ROOT);
-                    if (!used.contains(candidate.toLowerCase(java.util.Locale.ROOT))
-                            && !REAL_EXTS.contains(ext)) {
-                        name = candidate;
-                        break;
-                    }
-                }
-                if (name == null) {
-                    break;
-                }
-                used.add(name.toLowerCase(java.util.Locale.ROOT));
-                byte[] payload = new byte[64 + decoyRnd.nextInt(256)];
-                decoyRnd.nextBytes(payload);
-                byte[] content = new byte[DECOY_MAGIC.length + payload.length];
-                System.arraycopy(DECOY_MAGIC, 0, content, 0, DECOY_MAGIC.length);
-                System.arraycopy(payload, 0, content, DECOY_MAGIC.length, payload.length);
-                zos.putNextEntry(new ZipEntry(name));
-                zos.write(content);
-                zos.closeEntry();
-                generated++;
-            }
-            resultFakeFiles = generated;
         }
         byte[] b = norm.toByteArray();
 
@@ -317,7 +264,6 @@ public final class ObfuscateEngine {
         r.pngObfuscated = obfCount[0];
         r.oggObfuscated = obfCount[1];
         r.jsonMinified = obfCount[2];
-        r.fakeFiles = resultFakeFiles;
         r.bytes = b.length;
         return r;
     }
@@ -514,28 +460,6 @@ public final class ObfuscateEngine {
         nb[3] = 6;
         System.arraycopy(b, 0, nb, 4, b.length);
         return nb;
-    }
-
-    /** Random base name for a decoy file. */
-    private static String randomName(Random rnd) {
-        String chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_";
-        int len = 5 + rnd.nextInt(9);
-        StringBuilder sb = new StringBuilder(len);
-        for (int i = 0; i < len; i++) {
-            sb.append(chars.charAt(rnd.nextInt(chars.length())));
-        }
-        return sb.toString();
-    }
-
-    /** Random extension (letters only, mixed case) for a decoy file. */
-    private static String randomExt(Random rnd) {
-        String letters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
-        int len = 3 + rnd.nextInt(5);
-        StringBuilder sb = new StringBuilder(len);
-        for (int i = 0; i < len; i++) {
-            sb.append(letters.charAt(rnd.nextInt(letters.length())));
-        }
-        return sb.toString();
     }
 
     private static int u16(byte[] b, int off) {
