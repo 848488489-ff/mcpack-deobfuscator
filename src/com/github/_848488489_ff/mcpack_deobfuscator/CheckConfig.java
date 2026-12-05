@@ -46,9 +46,14 @@ public final class CheckConfig {
 
     /** Read + validate a config file and apply it over {@link CheckOptions#defaults()}. */
     public static CheckOptions load(Path file) throws ConfigException {
-        String text = readStrictUtf8(file);
+        return load(file, Lang.AUTO);
+    }
+
+    /** Language-aware variant of {@link #load(Path)}. */
+    public static CheckOptions load(Path file, Lang lang) throws ConfigException {
+        String text = readStrictUtf8(file, lang);
         CheckOptions opts = CheckOptions.defaults();
-        apply(text, opts, file.toString(), new ArrayList<String>(), true);
+        apply(text, opts, file.toString(), new ArrayList<String>(), true, lang);
         return opts;
     }
 
@@ -57,16 +62,21 @@ public final class CheckConfig {
      * an empty list means the file is valid. Never throws.
      */
     public static List<String> validate(Path file) {
+        return validate(file, Lang.AUTO);
+    }
+
+    /** Language-aware variant of {@link #validate(Path)}. */
+    public static List<String> validate(Path file, Lang lang) {
         List<String> problems = new ArrayList<String>();
         String text;
         try {
-            text = readStrictUtf8(file);
+            text = readStrictUtf8(file, lang);
         } catch (ConfigException e) {
             problems.add(e.getMessage());
             return problems;
         }
         try {
-            apply(text, CheckOptions.defaults(), file.toString(), problems, false);
+            apply(text, CheckOptions.defaults(), file.toString(), problems, false, lang);
         } catch (ConfigException e) {
             problems.add(e.getMessage());
         }
@@ -91,7 +101,7 @@ public final class CheckConfig {
     // -----------------------------------------------------------------
 
     private static void apply(String text, CheckOptions opts, String src,
-            List<String> problems, boolean throwOnError) throws ConfigException {
+            List<String> problems, boolean throwOnError, Lang lang) throws ConfigException {
         Map<String, Boolean> seen = new HashMap<String, Boolean>();
         String[] lines = text.split("\\r\\n|\\r|\\n", -1);
         for (int i = 0; i < lines.length; i++) {
@@ -103,28 +113,29 @@ public final class CheckConfig {
             }
             int eq = line.indexOf('=');
             if (eq < 0) {
-                problem(problems, throwOnError, src + ":" + lineNo + ": malformed line (expected key=value): " + raw);
+                problem(problems, throwOnError,
+                        Lang.tr(lang, "cfg.malformed", src, lineNo, raw));
                 continue;
             }
             String key = line.substring(0, eq).trim();
             String value = line.substring(eq + 1).trim();
             if (key.isEmpty()) {
-                problem(problems, throwOnError, src + ":" + lineNo + ": empty key");
+                problem(problems, throwOnError, Lang.tr(lang, "cfg.emptykey", src, lineNo));
                 continue;
             }
             if (!KNOWN_KEYS.contains(key)) {
-                problem(problems, throwOnError, src + ":" + lineNo + ": unknown key '" + key
-                        + "' (known: " + sortedKeys() + ")");
+                problem(problems, throwOnError,
+                        Lang.tr(lang, "cfg.unknown", src, lineNo, key, sortedKeys()));
                 continue;
             }
             if (seen.put(key, Boolean.TRUE) != null) {
-                problem(problems, throwOnError, src + ":" + lineNo + ": duplicate key '" + key + "'");
+                problem(problems, throwOnError, Lang.tr(lang, "cfg.duplicate", src, lineNo, key));
                 continue;
             }
             Boolean b = parseBoolean(value);
             if (b == null) {
-                problem(problems, throwOnError, src + ":" + lineNo + ": invalid boolean for '" + key
-                        + "': '" + value + "' (use true/false)");
+                problem(problems, throwOnError,
+                        Lang.tr(lang, "cfg.badbool", src, lineNo, key, value));
                 continue;
             }
             set(opts, key, b.booleanValue());
@@ -167,23 +178,23 @@ public final class CheckConfig {
     }
 
     /** Read a file as strict UTF-8; reject missing, BOM, malformed UTF-8, U+FFFD. */
-    private static String readStrictUtf8(Path file) throws ConfigException {
+    private static String readStrictUtf8(Path file, Lang lang) throws ConfigException {
         if (file == null || !Files.exists(file)) {
-            throw new ConfigException("config file not found: " + file);
+            throw new ConfigException(Lang.tr(lang, "cfg.notfound", file));
         }
         byte[] bytes;
         try {
             bytes = Files.readAllBytes(file);
         } catch (IOException e) {
-            throw new ConfigException("cannot read config file " + file + ": " + e.getMessage());
+            throw new ConfigException(Lang.tr(lang, "cfg.unreadable", file, e.getMessage()));
         }
         if (bytes.length >= 3 && (bytes[0] & 0xff) == 0xEF && (bytes[1] & 0xff) == 0xBB
                 && (bytes[2] & 0xff) == 0xBF) {
-            throw new ConfigException("config file has a UTF-8 BOM (must be UTF-8 without BOM): " + file);
+            throw new ConfigException(Lang.tr(lang, "cfg.bom", file));
         }
         for (int i = 0; i + 2 < bytes.length; i++) {
             if ((bytes[i] & 0xff) == 0xEF && (bytes[i + 1] & 0xff) == 0xBF && (bytes[i + 2] & 0xff) == 0xBD) {
-                throw new ConfigException("config file contains U+FFFD replacement character: " + file);
+                throw new ConfigException(Lang.tr(lang, "cfg.ufffd", file));
             }
         }
         CharsetDecoder dec = StandardCharsets.UTF_8.newDecoder()
@@ -192,11 +203,11 @@ public final class CheckConfig {
         try {
             String s = dec.decode(ByteBuffer.wrap(bytes)).toString();
             if (s.indexOf('\uFFFD') >= 0) {
-                throw new ConfigException("config file contains U+FFFD replacement character: " + file);
+                throw new ConfigException(Lang.tr(lang, "cfg.ufffd", file));
             }
             return s;
         } catch (CharacterCodingException e) {
-            throw new ConfigException("config file is not valid UTF-8: " + file + " (" + e.getMessage() + ")");
+            throw new ConfigException(Lang.tr(lang, "cfg.badutf8", file, e.getMessage()));
         }
     }
 }

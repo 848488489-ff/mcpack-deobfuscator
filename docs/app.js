@@ -1,8 +1,7 @@
-// Keeps the download link and footer version in sync with version.json (the
-// single source of truth in the repository root). If that cannot be read
-// (e.g. the page is served without the file), fall back to the latest GitHub
-// Release from the API. The static version text in the HTML is only a last
-// fallback shown when both are unreachable.
+// Keeps the download link and footer version in sync with the latest GitHub
+// Release. The static href in the HTML is version-free
+// (releases/latest/download/...) and stays correct even when this script or
+// the GitHub API is unreachable, so no release version is ever hardcoded.
 (function () {
   var repo = '848488489-ff/mcpack-deobfuscator';
   var api = 'https://api.github.com/repos/' + repo + '/releases/latest';
@@ -13,7 +12,10 @@
     var links = document.querySelectorAll('[data-download]');
     for (var i = 0; i < links.length; i++) {
       links[i].href = dl;
-      links[i].textContent = links[i].textContent.replace(/\(v[^)]*\)/, '(' + tag + ')');
+      var label = links[i].getAttribute('data-label');
+      if (label) {
+        links[i].textContent = label + ' (' + tag + ')';
+      }
     }
     var spans = document.querySelectorAll('[data-version]');
     for (var j = 0; j < spans.length; j++) {
@@ -21,14 +23,8 @@
     }
   }
 
-  // version.json holds "version": "1.5"; release tags are "v" + version.
-  fetch('../version.json', { cache: 'no-store' })
+  fetch(api, { cache: 'no-store', headers: { 'Accept': 'application/vnd.github+json' } })
     .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
-    .then(function (d) { if (d && d.version) { apply('v' + d.version); } })
-    .catch(function () {
-      return fetch(api, { headers: { 'Accept': 'application/vnd.github+json' } })
-        .then(function (r) { return r.json(); })
-        .then(function (d) { apply(d && d.tag_name); })
-        .catch(function () { /* keep the static fallback version */ });
-    });
+    .then(function (d) { apply(d && d.tag_name); })
+    .catch(function () { /* keep the version-free static fallback */ });
 })();
