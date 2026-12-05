@@ -77,6 +77,18 @@ public final class DeobfuscateEngine {
      * @throws IOException if the file cannot be read
      */
     public static List<String> detect(Path input) throws IOException {
+        return detect(input, Lang.AUTO);
+    }
+
+    /**
+     * Detect structural anomalies and localize the findings.
+     *
+     * @param input the archive to inspect
+     * @param lang  language for the finding messages
+     * @return a list of human-readable findings (empty if none found)
+     * @throws IOException if the file cannot be read
+     */
+    public static List<String> detect(Path input, Lang lang) throws IOException {
         List<String> findings = new ArrayList<String>();
 
         byte[] head = new byte[4];
@@ -88,7 +100,7 @@ public final class DeobfuscateEngine {
         // A forged EOCD signature planted at offset 0 tricks stream scanners
         // that hunt for the end-of-central-directory record from the start.
         if (head[0] == 'P' && head[1] == 'K' && head[2] == 5 && head[3] == 6) {
-            findings.add("Forged EOCD signature PK\\x05\\x06 at file offset 0");
+            findings.add(Lang.tr(lang, "detect.forgedeocd"));
         }
 
         try (ZipFile zf = new ZipFile(input.toFile())) {
@@ -98,7 +110,7 @@ public final class DeobfuscateEngine {
                 // Fake directory: name ends with '/' or DOS dir attribute set,
                 // yet the entry points at real file data.
                 if (e.isDirectory()) {
-                    findings.add("Fake directory entry: " + e.getName());
+                    findings.add(Lang.tr(lang, "detect.fakedir", e.getName()));
                 }
             }
         }

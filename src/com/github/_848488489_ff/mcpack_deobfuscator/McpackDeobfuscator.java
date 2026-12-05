@@ -710,7 +710,7 @@ public class McpackDeobfuscator extends JFrame {
             logArea.setText("");
             appendLog(tr("detect.header"));
             try {
-                List<String> findings = DeobfuscateEngine.detect(input);
+                List<String> findings = DeobfuscateEngine.detect(input, mode);
                 if (findings.isEmpty()) {
                     appendLog("  " + tr("detect.none"));
                 } else {
@@ -1182,6 +1182,7 @@ public class McpackDeobfuscator extends JFrame {
      * (help / update / version / deobfuscate / detect / check / obfuscate).
      */
     private static boolean dispatchCli(String[] args, String lang) throws Exception {
+        final Lang langMode = "chinese".equals(lang) ? Lang.ZH : Lang.EN;
         if (args.length >= 1 && "--help".equals(args[0])) {
             printHelp(lang);
             return true;
@@ -1196,75 +1197,71 @@ public class McpackDeobfuscator extends JFrame {
         }
         if (args.length >= 1 && "--deobfuscate".equals(args[0])) {
             if (args.length < 3) {
-                System.err.println("usage: --deobfuscate <in.zip|mcpack> <out.zip|mcpack>");
+                System.err.println(Lang.tr(langMode, "cli.usage.deobfuscate"));
                 System.exit(2);
             }
-            requireInput(Paths.get(args[1]));
-            runCliDeobfuscate(Paths.get(args[1]), Paths.get(args[2]));
+            requireInput(Paths.get(args[1]), langMode);
+            runCliDeobfuscate(Paths.get(args[1]), Paths.get(args[2]), langMode);
             return true;
         }
         if (args.length >= 1 && "--detect".equals(args[0])) {
             if (args.length < 2) {
-                System.err.println("usage: --detect <in.zip|mcpack>");
+                System.err.println(Lang.tr(langMode, "cli.usage.detect"));
                 System.exit(2);
             }
-            requireInput(Paths.get(args[1]));
-            runCliDetect(Paths.get(args[1]));
+            requireInput(Paths.get(args[1]), langMode);
+            runCliDetect(Paths.get(args[1]), langMode);
             return true;
         }
         if (args.length >= 1 && "--check".equals(args[0])) {
             if (args.length < 2) {
-                System.err.println("usage: --check <in.zip|mcpack> [--config <file>]");
+                System.err.println(Lang.tr(langMode, "cli.usage.check"));
                 System.exit(2);
             }
-            requireInput(Paths.get(args[1]));
+            requireInput(Paths.get(args[1]), langMode);
             CheckOptions opts = CheckOptions.defaults();
             for (int i = 2; i < args.length; i++) {
                 if ("--config".equals(args[i])) {
                     if (i + 1 >= args.length) {
-                        System.err.println("usage: --check <in.zip|mcpack> [--config <file>]");
+                        System.err.println(Lang.tr(langMode, "cli.usage.check"));
                         System.exit(2);
                     }
                     try {
-                        opts = CheckConfig.load(Paths.get(args[++i]));
+                        opts = CheckConfig.load(Paths.get(args[++i]), langMode);
                     } catch (CheckConfig.ConfigException e) {
-                        System.err.println("invalid check configuration file: " + e.getMessage());
+                        System.err.println(Lang.tr(langMode, "cli.config.invalid", e.getMessage()));
                         System.exit(1);
                     }
                 }
             }
-            runCliCheck(Paths.get(args[1]), opts);
+            runCliCheck(Paths.get(args[1]), opts, langMode);
             return true;
         }
         if (args.length >= 1 && "--check-config".equals(args[0])) {
             if (args.length < 2) {
-                System.err.println("usage: --check-config <file>");
+                System.err.println(Lang.tr(langMode, "cli.usage.checkconfig"));
                 System.exit(2);
             }
-            runCliCheckConfig(Paths.get(args[1]));
+            runCliCheckConfig(Paths.get(args[1]), langMode);
             return true;
         }
         if (args.length >= 1 && "--obfuscate".equals(args[0])) {
             if (args.length < 3) {
-                System.err.println("usage: --obfuscate <in.zip|mcpack> <out.zip|mcpack> "
-                        + "[--name <none|upper|digit|random>] [--percent <0-100>] "
-                        + "[--fake-dir <0-100>] [--eocd] [--crc] [--no-sizes] "
-                        + "[--content|--content-png|--content-ogg|--content-json] "
-                        + "[--seed <n>] [--whitelist <a,b,c>]");
+                System.err.println(Lang.tr(langMode, "cli.usage.obfuscate"));
                 System.exit(2);
             }
-            runCliObfuscate(args);
+            runCliObfuscate(args, langMode);
             return true;
         }
         return false;
     }
 
-    private static void runCliDeobfuscate(final Path input, final Path output) throws Exception {
+    private static void runCliDeobfuscate(final Path input, final Path output, Lang lang) throws Exception {
         System.out.println("== mcpack-deobfuscator ==");
         System.out.println("input : " + input.toAbsolutePath());
         System.out.println("output: " + output.toAbsolutePath());
 
-        List<String> findings = DeobfuscateEngine.detect(input);
+        List<String> findings = DeobfuscateEngine.detect(input, lang);
         System.out.println("findings: " + (findings.isEmpty() ? "none" : findings));
 
         long t0 = System.nanoTime();
@@ -1283,28 +1280,28 @@ public class McpackDeobfuscator extends JFrame {
         System.out.println("done: " + output.toAbsolutePath());
     }
 
-    private static void runCliDetect(final Path input) throws Exception {
-        List<String> findings = DeobfuscateEngine.detect(input);
+    private static void runCliDetect(final Path input, Lang lang) throws Exception {
+        List<String> findings = DeobfuscateEngine.detect(input, lang);
         System.out.println("findings: " + (findings.isEmpty() ? "none" : findings));
     }
 
     /** Check a check-configuration file itself (not an archive). */
-    private static void runCliCheckConfig(final Path cfg) {
-        java.util.List<String> problems = CheckConfig.validate(cfg);
+    private static void runCliCheckConfig(final Path cfg, Lang lang) {
+        java.util.List<String> problems = CheckConfig.validate(cfg, lang);
         if (problems.isEmpty()) {
             CheckOptions opts = null;
             try {
-                opts = CheckConfig.load(cfg);
+                opts = CheckConfig.load(cfg, lang);
             } catch (CheckConfig.ConfigException e) {
-                System.err.println("invalid check configuration file: " + cfg.toAbsolutePath());
+                System.err.println(Lang.tr(lang, "cli.config.invalid", cfg.toAbsolutePath()));
                 System.err.println("  - " + e.getMessage());
                 System.exit(1);
                 return;
             }
-            System.out.println("OK: valid check configuration file: " + cfg.toAbsolutePath());
+            System.out.println(Lang.tr(lang, "cli.config.valid", cfg.toAbsolutePath()));
             System.out.println(CheckConfig.describe(opts));
         } else {
-            System.err.println("invalid check configuration file: " + cfg.toAbsolutePath());
+            System.err.println(Lang.tr(lang, "cli.config.invalid", cfg.toAbsolutePath()));
             for (String p : problems) {
                 System.err.println("  - " + p);
             }
@@ -1313,11 +1310,11 @@ public class McpackDeobfuscator extends JFrame {
     }
 
     /** Command-line check entry point. */
-    private static void runCliCheck(final Path input, CheckOptions opts) throws Exception {
+    private static void runCliCheck(final Path input, CheckOptions opts, Lang lang) throws Exception {
         long t0 = System.nanoTime();
-        CheckEngine.CheckResult r = CheckEngine.check(input, Lang.EN, opts);
+        CheckEngine.CheckResult r = CheckEngine.check(input, lang, opts);
         double sec = (System.nanoTime() - t0) / 1e9;
-        System.out.println("verdict: " + r.verdictKey);
+        System.out.println(Lang.tr(lang, "cli.verdict", Lang.tr(lang, r.verdictKey)));
         System.out.println("entries=" + r.entryCount
                 + " nameMismatch=" + r.nameMismatch
                 + " sizeMismatch=" + r.sizeMismatch
@@ -1339,10 +1336,10 @@ public class McpackDeobfuscator extends JFrame {
     }
 
     /** Command-line protection entry point with tunable parameters. */
-    private static void runCliObfuscate(String[] args) throws Exception {
+    private static void runCliObfuscate(String[] args, Lang lang) throws Exception {
         Path input = Paths.get(args[1]);
         Path output = Paths.get(args[2]);
-        requireInput(input);
+        requireInput(input, lang);
         ObfuscateEngine.ObfuscateOptions opts = new ObfuscateEngine.ObfuscateOptions();
 
         for (int i = 3; i < args.length; i++) {
@@ -1551,9 +1548,9 @@ public class McpackDeobfuscator extends JFrame {
     }
 
     /** Exit with a clear error if the input path does not exist. */
-    private static void requireInput(Path p) {
+    private static void requireInput(Path p, Lang lang) {
         if (!Files.exists(p)) {
-            System.err.println("error: file not found: " + p.toAbsolutePath());
+            System.err.println(Lang.tr(lang, "cli.input.missing", p.toAbsolutePath()));
             System.exit(1);
         }
     }
