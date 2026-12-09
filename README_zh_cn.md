@@ -5,24 +5,6 @@
   <a href="README_zh_cn.md"><img src="https://img.shields.io/badge/lang-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-orange.svg" alt="简体中文"></a>
 </p>
 
-<p align="center">
-  <a href="version.json"><img src="https://img.shields.io/badge/version-1.2.8-blue.svg" alt="版本 1.2.8"></a>
-  <img src="https://img.shields.io/badge/license-Unlicense-lightgrey.svg" alt="许可证：Unlicense">
-  <img src="https://img.shields.io/badge/JDK-8+-orange.svg" alt="JDK 8+">
-  <img src="https://img.shields.io/badge/build-passing-brightgreen.svg" alt="构建通过">
-  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-informational.svg" alt="跨平台">
-  <img src="https://img.shields.io/badge/release-JAR%20%2B%20docs-blueviolet.svg" alt="发布：JAR + 文档">
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/github/last-commit/848488489-ff/mcpack-deobfuscator.svg" alt="最近提交">
-  <img src="https://img.shields.io/github/languages/top/848488489-ff/mcpack-deobfuscator.svg" alt="主要语言">
-  <img src="https://img.shields.io/github/repo-size/848488489-ff/mcpack-deobfuscator.svg" alt="仓库大小">
-  <img src="https://img.shields.io/github/release/848488489-ff/mcpack-deobfuscator.svg" alt="最新发布">
-  <img src="https://img.shields.io/github/forks/848488489-ff/mcpack-deobfuscator.svg" alt="Forks">
-  <img src="https://img.shields.io/github/stars/848488489-ff/mcpack-deobfuscator.svg" alt="Stars">
-</p>
-
 我的世界资源包反混淆工具（mcpack-deobfuscator）是一个 **Java** 命令行与
 图形界面工具，用于**反混淆**被 **PackSquash 及类似原理混淆器**混淆或保护的
 **Minecraft 资源包**——同时支持**基岩版**（`.mcpack`）与 **Java 版**
