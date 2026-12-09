@@ -5,24 +5,6 @@
   <a href="README_zh_cn.md"><img src="https://img.shields.io/badge/lang-Chinese-orange.svg" alt="Chinese"></a>
 </p>
 
-<p align="center">
-  <a href="version.json"><img src="https://img.shields.io/badge/version-1.2.8-blue.svg" alt="Version 1.2.8"></a>
-  <img src="https://img.shields.io/badge/license-Unlicense-lightgrey.svg" alt="License: Unlicense">
-  <img src="https://img.shields.io/badge/JDK-8+-orange.svg" alt="JDK 8+">
-  <img src="https://img.shields.io/badge/build-passing-brightgreen.svg" alt="Build passing">
-  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-informational.svg" alt="Cross-platform">
-  <img src="https://img.shields.io/badge/release-JAR%20%2B%20docs-blueviolet.svg" alt="Release: JAR + docs">
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/github/last-commit/848488489-ff/mcpack-deobfuscator.svg" alt="Last commit">
-  <img src="https://img.shields.io/github/languages/top/848488489-ff/mcpack-deobfuscator.svg" alt="Top language">
-  <img src="https://img.shields.io/github/repo-size/848488489-ff/mcpack-deobfuscator.svg" alt="Repo size">
-  <img src="https://img.shields.io/github/release/848488489-ff/mcpack-deobfuscator.svg" alt="Latest release">
-  <img src="https://img.shields.io/github/forks/848488489-ff/mcpack-deobfuscator.svg" alt="Forks">
-  <img src="https://img.shields.io/github/stars/848488489-ff/mcpack-deobfuscator.svg" alt="Stars">
-</p>
-
 mcpack-deobfuscator is a **Java** command-line and GUI tool that deobfuscates
 **Minecraft resource packs** — both **Bedrock** (`.mcpack`) and **Java Edition**
 (`.zip` resource packs) — that have been protected or obfuscated by
