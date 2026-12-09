@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="README.md"><img src="https://img.shields.io/badge/lang-English-blue.svg" alt="English"></a>
-  <a href="README_zh_cn.md"><img src="https://img.shields.io/badge/lang-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-orange.svg" alt="简体中文"></a>
+  <a href="README_zh_cn.md"><img src="https://img.shields.io/badge/lang-Chinese-orange.svg" alt="Chinese"></a>
 </p>
 
 <p align="center">
@@ -24,15 +24,33 @@
 </p>
 
 mcpack-deobfuscator is a **Java** command-line and GUI tool that deobfuscates
-**Minecraft resource packs** that have been protected or obfuscated by
-tools such as **PackSquash**. Such packs cannot be opened by strict extractors
-(7-Zip, WinRAR, Windows Explorer, Python's `zipfile`) even though the game
-itself reads them fine. This tool detects the obfuscation, rebuilds a clean
-archive, and deobfuscates the obfuscated file contents so the extracted files
-actually open again.
+**Minecraft resource packs** — both **Bedrock** (`.mcpack`) and **Java Edition**
+(`.zip` resource packs) — that have been protected or obfuscated by
+**PackSquash and similar obfuscators**. Such packs cannot be opened by strict
+extractors (7-Zip, WinRAR, Windows Explorer, Python's `zipfile`) even though
+the game itself reads them fine. This tool detects the obfuscation, rebuilds a
+clean archive, and deobfuscates the obfuscated file contents so the extracted
+files actually open again.
 
 It also offers an integrity **check** and a tunable **obfuscate** mode (the
 inverse of deobfuscate) for producing such packs deliberately.
+
+## Supported obfuscators
+
+The tool targets the class of "intentional damage" obfuscators and covers the
+following, among others:
+
+- **PackSquash** — fully supported, both the container-level damage and the
+  content-level obfuscation of the stored PNG / Ogg / JSON files.
+- **Similar obfuscators** — any tool that protects packs with the same class of
+  damage: local/central metadata mismatch (rewritten names, altered sizes or
+  CRC-32), fake directory entries, forged EOCD signature, CRC perturbation, and
+  PNG / Ogg / JSON content obfuscation. The same detection and deobfuscation
+  logic applies.
+
+Because detection is **feature-based rather than tool-name-based**, packs
+protected by any of these obfuscators are recognised automatically, no matter
+which tool produced them.
 
 ## Why these packs fail
 
@@ -139,8 +157,9 @@ obfuscation.
     java -jar mcpack-deobfuscator.jar --obfuscate pack.zip out.zip \
         --content-png --whitelist assets/minecraft/textures/item/diamond_sword.png
 
-The UI language follows the system locale (Chinese / English) and can be
-changed from the window; the command-line output is English.
+The UI language and the command-line output follow the same language mode:
+the GUI has a language selector (Auto / English / Chinese) and the CLI uses
+`--lang <chinese|english>`; both share the same localized text.
 
 ### Detecting and deobfuscating obfuscated packs
 

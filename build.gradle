@@ -8,8 +8,10 @@ def __vj = new groovy.json.JsonSlurper().parse(file('version.json'))
 version = __vj.version
 
 // Compile to Java 8 bytecode (run with JDK 8+; JDK 8 is what we build with).
-sourceCompatibility = JavaVersion.VERSION_1_8
-targetCompatibility = JavaVersion.VERSION_1_8
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
 
 repositories {
     mavenCentral()

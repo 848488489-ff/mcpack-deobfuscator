@@ -61,6 +61,10 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 /**
  * mcpack-deobfuscator - GUI and command-line front end.
  *
+ * Deobfuscates Minecraft resource packs (Bedrock .mcpack and Java Edition
+ * .zip) protected or obfuscated by PackSquash and similar obfuscators; it
+ * also provides a full integrity check and a tunable obfuscate mode.
+ *
  * The GUI has two areas: Deobfuscate and Obfuscate (Encrypt). The Obfuscate area offers
  * a set of tunable parameters (name rewrite mode, percentage, forged EOCD,
  * CRC perturbation, RNG seed) on top of named presets.
@@ -1432,75 +1436,13 @@ public class McpackDeobfuscator extends JFrame {
     /** Print the full CLI help (usage, options, about). {@code chinese} selects Chinese. */
     private static void printHelp(String lang) {
         boolean zh = "chinese".equals(lang);
-        if (zh) {
-            System.out.println("== " + loadMetaLang("name", true, "\u6211\u7684\u4e16\u754c\u8d44\u6e90\u5305\u53cd\u6df7\u6dc6\u5de5\u5177") + " ==");
-            System.out.println(loadMetaLang("description", true,
-                    "\u53cd\u6df7\u6dc6\u88ab PackSquash\u5de5\u5177\u6df7\u6dc6/\u4fdd\u62a4\u7684 Minecraft \u8d44\u6e90\u5305\uff0c\u5e76\u6821\u9a8c\u5176\u5b8c\u6574\u6027\u3002"));
-            System.out.println("注意: 中文输出不推荐,请优先使用英文。");
-            System.out.println();
-            System.out.println("用法:");
-            System.out.println("  java -jar mcpack-deobfuscator.jar                          启动图形界面");
-            System.out.println("  java -jar mcpack-deobfuscator.jar --cli <命令> [参数]          强制命令行模式(不启动图形界面)");
-            System.out.println("  java -jar mcpack-deobfuscator.jar --help                     显示本帮助(关于)");
-            System.out.println("  java -jar mcpack-deobfuscator.jar --version                  显示版本");
-            System.out.println("  java -jar mcpack-deobfuscator.jar --update                   检查更新(GitHub API)");
-            System.out.println("  java -jar mcpack-deobfuscator.jar --check <输入.zip|mcpack>         检查压缩包");
-            System.out.println("  java -jar mcpack-deobfuscator.jar --deobfuscate <输入.zip|mcpack> <输出.zip|mcpack>  反混淆资源包");
-            System.out.println("  java -jar mcpack-deobfuscator.jar --detect <输入.zip|mcpack>        检测内容混淆");
-            System.out.println("  java -jar mcpack-deobfuscator.jar --obfuscate <输入.zip|mcpack> <输出.zip|mcpack> [选项]  施加混淆");
-            System.out.println();
-            System.out.println("混淆选项:");
-            System.out.println("  --name <none|upper|digit|random>     改名方式(默认 upper)");
-            System.out.println("  --percent <0-100>                    改名条目比例(默认 100)");
-            System.out.println("  --fake-dir <0-100>                   伪装成目录的比例(默认 0)");
-            System.out.println("  --eocd                               在偏移 0 处附加伪 EOCD 签名");
-            System.out.println("  --crc                                扰动 CRC-32 字段");
-            System.out.println("  --no-sizes                           不扰动中央目录大小");
-            System.out.println("  --content                            混淆 PNG+Ogg+JSON 内容");
-            System.out.println("  --content-png|--content-ogg|--content-json  只混淆一种内容类型");
-            System.out.println("  --seed <n>                           随机种子(十进制或 0x 十六进制,0..2^64-1)");
-            System.out.println("  --whitelist <a,b,c>                  白名单(精确名或路径前缀,逗号分隔)");
-            System.out.println("  --lang <chinese|english>           \u8f93\u51fa\u8bed\u8a00(\u9ed8\u8ba4 english;chinese \u4e0d\u63a8\u8350)");
-            System.out.println();
-            System.out.println("关于:");
-            System.out.println("  许可证: Unlicense(公有领域)");
-            System.out.println("  仓库: " + GITHUB_URL);
-            System.out.println("  版本: " + VERSION);
-        } else {
-            System.out.println("== " + loadMetaLang("name", false, "mcpack-deobfuscator") + " ==");
-            System.out.println(loadMetaLang("description", false,
-                    "Deobfuscate Minecraft resource packs protected or obfuscated by PackSquash tools, and verify their integrity."));
-            System.out.println();
-            System.out.println("Usage:");
-            System.out.println("  java -jar mcpack-deobfuscator.jar                        Start the GUI");
-            System.out.println("  java -jar mcpack-deobfuscator.jar --cli <command> [args]    Force CLI mode (no GUI)");
-            System.out.println("  java -jar mcpack-deobfuscator.jar --help                   Show this help (about)");
-            System.out.println("  java -jar mcpack-deobfuscator.jar --version                Show version");
-            System.out.println("  java -jar mcpack-deobfuscator.jar --update                 Check for updates (GitHub API)");
-            System.out.println("  java -jar mcpack-deobfuscator.jar --check <in.zip|mcpack> [--config <file>]   Inspect an archive (optional config)");
-            System.out.println("  java -jar mcpack-deobfuscator.jar --check-config <file>       Validate a check-configuration file");
-            System.out.println("  java -jar mcpack-deobfuscator.jar --deobfuscate <in.zip|mcpack> <out.zip|mcpack>   Deobfuscate a protected resource pack");
-            System.out.println("  java -jar mcpack-deobfuscator.jar --detect <in.zip|mcpack>        Detect PackSquash obfuscation");
-            System.out.println("  java -jar mcpack-deobfuscator.jar --obfuscate <in.zip|mcpack> <out.zip|mcpack> [options]   Re-apply obfuscation");
-            System.out.println();
-            System.out.println("Obfuscate options:");
-            System.out.println("  --name <none|upper|digit|random>   Name rewrite mode (default upper)");
-            System.out.println("  --percent <0-100>                  % of entries renamed (default 100)");
-            System.out.println("  --fake-dir <0-100>                 % of entries disguised as dirs (default 0)");
-            System.out.println("  --eocd                             Prepend a forged EOCD at offset 0");
-            System.out.println("  --crc                              Perturb CRC-32 fields");
-            System.out.println("  --no-sizes                         Do not perturb central-directory sizes");
-            System.out.println("  --content                          Obfuscate PNG + Ogg + JSON contents");
-            System.out.println("  --content-png|--content-ogg|--content-json   Obfuscate one content type");
-            System.out.println("  --seed <n>                         RNG seed (decimal or 0x-hex, 0..2^64-1)");
-            System.out.println("  --whitelist <a,b,c>                Entries (exact name or path prefix) untouched");
-            System.out.println("  --lang <chinese|english>            Output language (default english; chinese not recommended)");
-            System.out.println();
-            System.out.println("About:");
-            System.out.println("  License: Unlicense (public domain)");
-            System.out.println("  Repo: " + GITHUB_URL);
-            System.out.println("  Version: " + VERSION);
-        }
+        Lang langMode = zh ? Lang.ZH : Lang.EN;
+        System.out.println("== " + loadMetaLang("name", zh, "mcpack-deobfuscator") + " ==");
+        System.out.println(loadMetaLang("description", zh, ""));
+        System.out.println();
+        System.out.println(Lang.tr(langMode, "cli.help")
+                .replace("{repo}", GITHUB_URL)
+                .replace("{version}", VERSION));
     }
 
     /**
@@ -1526,25 +1468,16 @@ public class McpackDeobfuscator extends JFrame {
         } catch (Exception e) {
             err = e.getMessage();
         }
-        if (zh) {
-            if (latest == null) {
-                System.out.println("检查更新失败: " + (err == null ? "无发布信息" : err));
-                return;
-            }
-            System.out.println("当前版本: " + VERSION);
-            System.out.println("最新发布: " + latest);
-            System.out.println(compareVersions(latest, VERSION) > 0
-                    ? "发现新版本: " + latest : "已是最新版本。");
-        } else {
-            if (latest == null) {
-                System.out.println("update check failed: " + (err == null ? "no release info" : err));
-                return;
-            }
-            System.out.println("current version: " + VERSION);
-            System.out.println("latest release : " + latest);
-            System.out.println(compareVersions(latest, VERSION) > 0
-                    ? "A new version is available: " + latest : "You are up to date.");
+        Lang langMode = zh ? Lang.ZH : Lang.EN;
+        if (latest == null) {
+            System.out.println(Lang.tr(langMode, "cli.update.failed", err == null ? "none" : err));
+            return;
         }
+        System.out.println(Lang.tr(langMode, "cli.update.current", VERSION));
+        System.out.println(Lang.tr(langMode, "cli.update.latest", latest));
+        System.out.println(compareVersions(latest, VERSION) > 0
+                ? Lang.tr(langMode, "cli.update.new", latest)
+                : Lang.tr(langMode, "cli.update.uptodate"));
     }
 
     /** Exit with a clear error if the input path does not exist. */

@@ -1,10 +1,10 @@
 {
   "name": "mcpack-deobfuscator",
   "name_Chinese": "我的世界资源包反混淆工具",
-  "version": "1.2.8",
+  "version": "1.2.9",
   "repo": "https://github.com/848488489-ff/mcpack-deobfuscator",
   "license": "Unlicense",
   "jdk": "8",
-  "description": "Deobfuscate Minecraft resource packs protected or obfuscated by PackSquash tools, and verify their integrity.",
-  "description_Chinese": "反混淆被 PackSquash 工具混淆/保护的 Minecraft 资源包，并校验其完整性。"
+  "description": "Deobfuscates Minecraft resource packs - both Bedrock (.mcpack) and Java Edition (.zip) - protected or obfuscated by PackSquash and similar obfuscators, and verifies their integrity.",
+  "description_Chinese": "反混淆被 PackSquash 及类似原理混淆器混淆/保护的 Minecraft 资源包——支持基岩版（.mcpack）与 Java 版（.zip 资源包）——并校验其完整性。"
 }
