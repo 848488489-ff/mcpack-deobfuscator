@@ -1,6 +1,10 @@
 # mcpack-deobfuscator
 
 <p align="center">
+  <img src="icon.svg" width="128" height="128" alt="mcpack-deobfuscator icon">
+</p>
+
+<p align="center">
   <a href="README.md"><img src="https://img.shields.io/badge/lang-English-blue.svg" alt="English"></a>
   <a href="README_zh_cn.md"><img src="https://img.shields.io/badge/lang-Chinese-orange.svg" alt="Chinese"></a>
 </p>
@@ -24,6 +28,9 @@ following, among others:
 
 - **PackSquash** — fully supported, both the container-level damage and the
   content-level obfuscation of the stored PNG / Ogg / JSON files.
+
+  <img src="packsquash-rejected.svg" width="300" height="75" alt="PackSquash deobfuscated">
+
 - **Similar obfuscators** — any tool that protects packs with the same class of
   damage: local/central metadata mismatch (rewritten names, altered sizes or
   CRC-32), fake directory entries, forged EOCD signature, CRC perturbation, and

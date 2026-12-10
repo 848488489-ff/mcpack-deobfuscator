@@ -27,7 +27,10 @@ non-English text:
 - the `*_Chinese` fields inside `version.json`;
 - the language-specific documentation pages that are explicitly labeled as a
   translation and linked from the English page (`README_zh_cn.md`,
-  `docs/index_zh.html`).
+  `docs/index_zh.html`);
+- the Android localized string resources (`app/src/main/res/values-*/strings.xml`)
+  and the in-app language switch, which exist to render the Android app and
+  its launcher name in another language.
 
 Nothing else may be localized. An agent MUST NOT add a new language, a new
 localized file, or any non-English string to a file that is not listed above.
@@ -101,8 +104,23 @@ never publish a Release, and never mark a Release as latest.
 the agent deletes the Release, deletes the remote and local tag, and leaves the
 `main` branch intact, exactly as instructed. It then reports what was removed.
 
-4.5 A Release must carry the artifact built from the exact commit it tags. The
-release notes must be English and must not describe the local environment.
+4.5 A Release MUST carry a changelog (release notes) in addition to the
+artifact. The changelog MUST be English, MUST be written in Markdown, MUST
+list the user-visible changes of that version, and MUST NOT describe the local
+environment. A Release published without a changelog is void and must be
+re-published with one.
+
+4.6 When the repository has an Android build, a Release MUST also carry the
+Android APK built from the exact tagged commit. The APK is built with the
+Android Gradle Plugin from the checked-in Android module; its asset name is
+`mcpack-deobfuscator-<version>.apk`. The JAR remains the primary desktop
+artifact.
+
+4.7 The CLI `--update` self-updates to the newest Release and prints that
+Release's changelog; `--changelog` prints the latest Release changelog. Both
+use only the public GitHub API (anonymous, no credentials) and the project's
+own release assets. Do NOT add a third-party downloader dependency to
+implement them, and do NOT call an external command from the tool.
 
 ## 5. Code and localization quality
 
@@ -123,13 +141,20 @@ expressions.
 5.5 Do not add dependencies without an explicit maintainer instruction. The
 project builds with the JDK and the bundled Gradle wrapper only.
 
+5.6 The Android module (when present) MUST also use Java 8 source/target
+compatibility, MUST declare `minSdk 26` (so `java.nio.file` is complete), and
+MUST NOT reference the Swing desktop GUI classes. The Android UI delegates to
+the same core engine classes and message bundles as the CLI.
+
 ## 6. Build and verification gates
 
 6.1 Every change MUST build. A change that does not compile is void.
 
 6.2 Before publishing, run a smoke test of `--version`, `--help` (both
-languages), and at least one obfuscate/deobfuscate round-trip. The behavior
-must match the documentation.
+languages), and at least one obfuscate/deobfuscate round-trip. When the
+Android module is present, also build the APK (`:app:assembleRelease`) and
+verify it installs the expected engine classes. The behavior must match the
+documentation.
 
 6.3 Do not modify `gradle-wrapper.jar` unless the wrapper version change is
 part of the assigned task. A wrapper upgrade is committed together with the

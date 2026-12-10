@@ -1,6 +1,7 @@
 plugins {
     id 'java'
     id 'application'
+    id 'com.android.application' version '9.5.3' apply false
 }
 
 group = 'com.github._848488489_ff'

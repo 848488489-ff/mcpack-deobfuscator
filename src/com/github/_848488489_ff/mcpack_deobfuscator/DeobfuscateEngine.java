@@ -4,8 +4,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
@@ -128,9 +130,13 @@ public final class DeobfuscateEngine {
      */
     public static Result deobfuscate(Path input, Path output, Progress progress) throws IOException {
         Result res = new Result();
+        // Write to a sibling ".tmp" first and atomically replace the target
+        // only on success, so a failed / interrupted run never leaves a
+        // truncated 0-byte archive behind (and never destroys a previous one).
+        Path tmp = output.resolveSibling(output.getFileName().toString() + ".tmp");
 
         try (ZipFile zf = new ZipFile(input.toFile());
-             ZipOutputStream zos = new ZipOutputStream(Files.newOutputStream(output))) {
+             ZipOutputStream zos = new ZipOutputStream(Files.newOutputStream(tmp))) {
 
             Enumeration<? extends ZipEntry> en = zf.entries();
             List<ZipEntry> entries = new ArrayList<ZipEntry>();
@@ -164,7 +170,7 @@ public final class DeobfuscateEngine {
                     // fully consistent set of metadata.
                     zos.putNextEntry(out);
                     try (InputStream in = zf.getInputStream(e)) {
-                        writeDeobfuscated(in, zos, name, res);
+                        writeDeobfuscated(in, zos, name, e, res);
                     }
                     zos.closeEntry();
                     res.ok++;
@@ -178,8 +184,22 @@ public final class DeobfuscateEngine {
                     progress.update(done, total);
                 }
             }
+        } catch (IOException e) {
+            Files.deleteIfExists(tmp);
+            throw e;
         }
+        atomicReplace(tmp, output);
         return res;
+    }
+
+    /** Atomically move {@code tmp} onto {@code output}, replacing any existing file. */
+    private static void atomicReplace(Path tmp, Path output) throws IOException {
+        try {
+            Files.move(tmp, output, StandardCopyOption.REPLACE_EXISTING,
+                    StandardCopyOption.ATOMIC_MOVE);
+        } catch (AtomicMoveNotSupportedException e) {
+            Files.move(tmp, output, StandardCopyOption.REPLACE_EXISTING);
+        }
     }
 
     /**
@@ -190,7 +210,7 @@ public final class DeobfuscateEngine {
      * streamed through unchanged, so deobfuscation stays fast on large archives.
      */
     private static void writeDeobfuscated(InputStream in, ZipOutputStream zos,
-            String name, Result res) throws IOException {
+            String name, ZipEntry entry, Result res) throws IOException {
         String lower = name.toLowerCase(Locale.ROOT);
 
         if (lower.endsWith(".png")) {
@@ -215,7 +235,8 @@ public final class DeobfuscateEngine {
         }
         if (lower.endsWith(".json") || lower.endsWith(".mcmeta")
                 || lower.endsWith(".jsonc") || lower.endsWith(".mcmetac")
-                || lower.endsWith(".jem") || lower.endsWith(".jpm")) {
+                || lower.endsWith(".jem") || lower.endsWith(".jpm")
+                || lower.endsWith(".vsh") || lower.endsWith(".fsh")) {
             byte[] data = readAll(in);
             // Only re-format content that is actually minified (no line breaks):
             // re-indenting an already pretty file would double the indentation.
@@ -245,12 +266,58 @@ public final class DeobfuscateEngine {
             return;
         }
 
+        // Generic compact-JSON detection: any entry whose content is a single
+        // valid JSON document (for example OptiFine .vsh/.fsh shaders, or JSON
+        // stored under an unexpected extension) is re-formatted too, so heavily
+        // minified JSON always becomes readable. Only small entries are buffered
+        // so deobfuscation stays fast on archives with large binaries.
+        if (entry != null) {
+            long size = entry.getSize();
+            if (size >= 0 && size <= JSON_SCAN_LIMIT) {
+                byte[] data = readAll(in);
+                byte[] pretty = prettifyCompactJson(data);
+                if (pretty != null) {
+                    res.jsonPrettified++;
+                    zos.write(pretty);
+                    res.bytes += pretty.length;
+                    return;
+                }
+                zos.write(data);
+                res.bytes += data.length;
+                return;
+            }
+        }
+
         byte[] buf = new byte[16384];
         int n;
         while ((n = in.read(buf)) != -1) {
             zos.write(buf, 0, n);
             res.bytes += n;
         }
+    }
+
+    /** Largest entry buffered for generic compact-JSON detection (2 MiB). */
+    private static final long JSON_SCAN_LIMIT = 2L * 1024 * 1024;
+
+    /**
+     * If {@code data} is a single-line valid JSON document that starts with
+     * {@code {} or {@code [}, return its pretty-printed form; otherwise null.
+     */
+    private static byte[] prettifyCompactJson(byte[] data) {
+        if (data == null || data.length < 2) {
+            return null;
+        }
+        if (data[0] != '{' && data[0] != '[') {
+            return null;
+        }
+        if (containsLineBreak(data)) {
+            return null;
+        }
+        if (!ContentDeobfuscator.isValidJson(data)) {
+            return null;
+        }
+        byte[] pretty = ContentDeobfuscator.prettifyJson(data);
+        return (pretty != null && !java.util.Arrays.equals(pretty, data)) ? pretty : null;
     }
 
     private static byte[] readAll(InputStream in) throws IOException {

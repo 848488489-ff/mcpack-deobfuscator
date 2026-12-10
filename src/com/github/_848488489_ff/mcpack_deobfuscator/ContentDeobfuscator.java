@@ -398,6 +398,234 @@ public final class ContentDeobfuscator {
     // -----------------------------------------------------------------
 
     /**
+     * Strictly validate that {@code in} is a complete, syntactically valid JSON
+     * document (UTF-8, optional leading BOM). Unlike {@link #prettifyJson},
+     * which re-lays-out structure without checking the grammar, this rejects
+     * anything that is not valid JSON. It is used to recognize compact JSON
+     * content stored under non-{@code .json} names - for example OptiFine
+     * {@code .vsh} / {@code .fsh} shaders, which are JSON documents.
+     *
+     * @param in the bytes to validate (UTF-8)
+     * @return true if the whole input is exactly one valid JSON value
+     */
+    public static boolean isValidJson(byte[] in) {
+        if (in == null || in.length == 0) {
+            return false;
+        }
+        String s = new String(in, StandardCharsets.UTF_8);
+        if (!s.isEmpty() && s.charAt(0) == '\uFEFF') {
+            s = s.substring(1);
+        }
+        int[] p = new int[]{0};
+        skipJsonWs(s, p);
+        if (p[0] >= s.length() || !parseJsonValue(s, p)) {
+            return false;
+        }
+        skipJsonWs(s, p);
+        return p[0] == s.length();
+    }
+
+    private static void skipJsonWs(String s, int[] p) {
+        while (p[0] < s.length()) {
+            char c = s.charAt(p[0]);
+            if (c == ' ' || c == '\t' || c == '\n' || c == '\r') {
+                p[0]++;
+            } else {
+                break;
+            }
+        }
+    }
+
+    private static boolean parseJsonValue(String s, int[] p) {
+        if (p[0] >= s.length()) {
+            return false;
+        }
+        char c = s.charAt(p[0]);
+        if (c == '{') {
+            return parseJsonObject(s, p);
+        }
+        if (c == '[') {
+            return parseJsonArray(s, p);
+        }
+        if (c == '"') {
+            return parseJsonString(s, p);
+        }
+        if (c == 't') {
+            return parseJsonLiteral(s, p, "true");
+        }
+        if (c == 'f') {
+            return parseJsonLiteral(s, p, "false");
+        }
+        if (c == 'n') {
+            return parseJsonLiteral(s, p, "null");
+        }
+        if (c == '-' || (c >= '0' && c <= '9')) {
+            return parseJsonNumber(s, p);
+        }
+        return false;
+    }
+
+    private static boolean parseJsonObject(String s, int[] p) {
+        p[0]++; // '{'
+        skipJsonWs(s, p);
+        if (p[0] < s.length() && s.charAt(p[0]) == '}') {
+            p[0]++;
+            return true;
+        }
+        while (true) {
+            skipJsonWs(s, p);
+            if (p[0] >= s.length() || s.charAt(p[0]) != '"' || !parseJsonString(s, p)) {
+                return false;
+            }
+            skipJsonWs(s, p);
+            if (p[0] >= s.length() || s.charAt(p[0]) != ':') {
+                return false;
+            }
+            p[0]++;
+            skipJsonWs(s, p);
+            if (!parseJsonValue(s, p)) {
+                return false;
+            }
+            skipJsonWs(s, p);
+            if (p[0] >= s.length()) {
+                return false;
+            }
+            char c = s.charAt(p[0]);
+            if (c == ',') {
+                p[0]++;
+                continue;
+            }
+            if (c == '}') {
+                p[0]++;
+                return true;
+            }
+            return false;
+        }
+    }
+
+    private static boolean parseJsonArray(String s, int[] p) {
+        p[0]++; // '['
+        skipJsonWs(s, p);
+        if (p[0] < s.length() && s.charAt(p[0]) == ']') {
+            p[0]++;
+            return true;
+        }
+        while (true) {
+            skipJsonWs(s, p);
+            if (!parseJsonValue(s, p)) {
+                return false;
+            }
+            skipJsonWs(s, p);
+            if (p[0] >= s.length()) {
+                return false;
+            }
+            char c = s.charAt(p[0]);
+            if (c == ',') {
+                p[0]++;
+                continue;
+            }
+            if (c == ']') {
+                p[0]++;
+                return true;
+            }
+            return false;
+        }
+    }
+
+    private static boolean parseJsonString(String s, int[] p) {
+        p[0]++; // opening '"'
+        while (p[0] < s.length()) {
+            char c = s.charAt(p[0]);
+            if (c == '"') {
+                p[0]++;
+                return true;
+            }
+            if (c == '\\') {
+                p[0]++;
+                if (p[0] >= s.length()) {
+                    return false;
+                }
+                char e = s.charAt(p[0]);
+                if (e == 'u') {
+                    if (p[0] + 4 >= s.length()) {
+                        return false;
+                    }
+                    for (int i = 1; i <= 4; i++) {
+                        if (!isHex(s.charAt(p[0] + i))) {
+                            return false;
+                        }
+                    }
+                    p[0] += 5;
+                } else {
+                    if (e != '"' && e != '\\' && e != '/' && e != 'b' && e != 'f'
+                            && e != 'n' && e != 'r' && e != 't') {
+                        return false;
+                    }
+                    p[0]++;
+                }
+            } else if (c < 0x20) {
+                return false; // unescaped control character
+            } else {
+                p[0]++;
+            }
+        }
+        return false; // unterminated
+    }
+
+    private static boolean parseJsonNumber(String s, int[] p) {
+        int start = p[0];
+        if (p[0] < s.length() && s.charAt(p[0]) == '-') {
+            p[0]++;
+        }
+        if (p[0] >= s.length()) {
+            return false;
+        }
+        if (s.charAt(p[0]) == '0') {
+            p[0]++;
+        } else if (s.charAt(p[0]) >= '1' && s.charAt(p[0]) <= '9') {
+            while (p[0] < s.length() && Character.isDigit(s.charAt(p[0]))) {
+                p[0]++;
+            }
+        } else {
+            return false;
+        }
+        if (p[0] < s.length() && s.charAt(p[0]) == '.') {
+            p[0]++;
+            if (p[0] >= s.length() || !Character.isDigit(s.charAt(p[0]))) {
+                return false;
+            }
+            while (p[0] < s.length() && Character.isDigit(s.charAt(p[0]))) {
+                p[0]++;
+            }
+        }
+        if (p[0] < s.length() && (s.charAt(p[0]) == 'e' || s.charAt(p[0]) == 'E')) {
+            p[0]++;
+            if (p[0] < s.length() && (s.charAt(p[0]) == '+' || s.charAt(p[0]) == '-')) {
+                p[0]++;
+            }
+            if (p[0] >= s.length() || !Character.isDigit(s.charAt(p[0]))) {
+                return false;
+            }
+            while (p[0] < s.length() && Character.isDigit(s.charAt(p[0]))) {
+                p[0]++;
+            }
+        }
+        return p[0] > start;
+    }
+
+    private static boolean parseJsonLiteral(String s, int[] p, String lit) {
+        if (s.regionMatches(p[0], lit, 0, lit.length())) {
+            p[0] += lit.length();
+            return true;
+        }
+        return false;
+    }
+
+    private static boolean isHex(char c) {
+        return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+    }
+
+    /**
      * Re-format minified JSON with two-space indentation.
      *
      * <p>Operates on the UTF-8 decoded string, so multi-byte characters are

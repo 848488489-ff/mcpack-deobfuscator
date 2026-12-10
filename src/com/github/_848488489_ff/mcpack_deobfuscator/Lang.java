@@ -1,8 +1,11 @@
 package com.github._848488489_ff.mcpack_deobfuscator;
 
 import java.util.Locale;
+import java.util.Map;
 import java.util.MissingResourceException;
+import java.util.Properties;
 import java.util.ResourceBundle;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Internationalization support.
@@ -31,6 +34,27 @@ public enum Lang {
     private static final String BASE = "messages";
 
     /**
+     * Bundles injected at runtime (used by the Android port, where
+     * {@link ResourceBundle} cannot read classpath {@code .properties}).
+     * Keyed by language ("English" / "Chinese").
+     */
+    private static final Map<String, Properties> OVERRIDES =
+            new ConcurrentHashMap<String, Properties>();
+
+    /**
+     * Register a message bundle for a language, taking precedence over the
+     * classpath resource bundle. Called once at startup by the Android port.
+     *
+     * @param language "English" or "Chinese"
+     * @param props    the decoded bundle
+     */
+    public static void override(String language, Properties props) {
+        if (language != null && props != null) {
+            OVERRIDES.put(language, props);
+        }
+    }
+
+    /**
      * Resolve a possibly-AUTO mode into a concrete language.
      *
      * @param mode the requested mode
@@ -55,6 +79,10 @@ public enum Lang {
     public static String tr(Lang mode, String key) {
         Lang resolved = resolve(mode);
         String lang = (resolved == ZH) ? "Chinese" : "English";
+        Properties injected = OVERRIDES.get(lang);
+        if (injected != null) {
+            return injected.getProperty(key, key);
+        }
         try {
             ResourceBundle bundle = ResourceBundle.getBundle(BASE + "_" + lang);
             return bundle.getString(key);

@@ -3,3 +3,4 @@ out/
 mcpack-deobfuscator.jar
 build/
 .gradle/
+local.properties

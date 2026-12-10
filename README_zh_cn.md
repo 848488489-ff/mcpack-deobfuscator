@@ -1,6 +1,10 @@
 # 我的世界资源包反混淆工具
 
 <p align="center">
+  <img src="icon.svg" width="128" height="128" alt="mcpack-deobfuscator 图标">
+</p>
+
+<p align="center">
   <a href="README.md"><img src="https://img.shields.io/badge/lang-English-blue.svg" alt="English"></a>
   <a href="README_zh_cn.md"><img src="https://img.shields.io/badge/lang-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-orange.svg" alt="简体中文"></a>
 </p>
@@ -22,6 +26,9 @@
 
 - **PackSquash**——完整支持：既包括容器级损坏，也包括包内 PNG / Ogg / JSON
   文件的内容级混淆。
+
+  <img src="packsquash-rejected.svg" width="300" height="75" alt="PackSquash 已被反混淆">
+
 - **类似原理的混淆器**——任何以同类方式保护资源包的工具：本地头与中央
   目录元数据不一致（文件名被改写、大小/CRC-32 被修改）、伪目录条目、伪造
   EOCD 签名、CRC 扰动，以及 PNG / Ogg / JSON 内容混淆。同一套检测与反混淆

@@ -1,0 +1,63 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.github.mcpackdeobfuscator'
+    compileSdk 37
+    buildToolsVersion '36.0.0'
+
+    defaultConfig {
+        applicationId 'com.github.mcpackdeobfuscator'
+        minSdk 26
+        targetSdk 37
+        versionCode 130
+        versionName '1.3.0'
+    }
+
+    buildTypes {
+        release {
+            // Debug keystore keeps the published APK installable; swap for a
+            // release keystore when the maintainer provides one.
+            signingConfig signingConfigs.debug
+            minifyEnabled false
+            shrinkResources false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    sourceSets {
+        main {
+            // Reuse the desktop core engine sources; the Swing GUI entry point
+            // is excluded because Swing is unavailable on Android.
+            java.srcDirs = ['src/main/java', '../src']
+            java.exclude '**/McpackDeobfuscator.java'
+            assets.srcDirs = [layout.buildDirectory.dir('generated/assets').get().asFile]
+        }
+    }
+}
+
+// The message bundles and version.json are classpath resources on desktop but
+// not on Android; copy them into generated assets for the app to read.
+def copyCoreAssets = tasks.register('copyCoreAssets', Copy) {
+    from('../src') {
+        include 'messages_*.properties'
+    }
+    from('../') {
+        include 'version.json'
+    }
+    into layout.buildDirectory.dir('generated/assets')
+}
+
+tasks.named('preBuild') {
+    dependsOn(copyCoreAssets)
+}
+
+repositories {
+    google()
+    mavenCentral()
+}

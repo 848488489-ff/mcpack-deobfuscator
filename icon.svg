@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="mcpack-deobfuscator icon">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#123a5c"/>
+      <stop offset="1" stop-color="#1f6f4a"/>
+    </linearGradient>
+  </defs>
+  <!-- rounded background -->
+  <rect x="8" y="8" width="496" height="496" rx="96" fill="url(#bg)"/>
+  <!-- resource-pack document -->
+  <path d="M150 96 h150 l62 62 v258 a16 16 0 0 1 -16 16 h-196 a16 16 0 0 1 -16 -16 v-304 a16 16 0 0 1 16 -16 z"
+        fill="#ffffff"/>
+  <path d="M300 96 v62 h62 z" fill="#cfe3d6"/>
+  <!-- content lines -->
+  <rect x="182" y="216" width="150" height="18" rx="9" fill="#b8c9d6"/>
+  <rect x="182" y="258" width="120" height="18" rx="9" fill="#b8c9d6"/>
+  <rect x="182" y="300" width="134" height="18" rx="9" fill="#b8c9d6"/>
+  <!-- green check: deobfuscation succeeded -->
+  <path d="M190 372 l34 32 82 -88" fill="none" stroke="#2e9e5b" stroke-width="30"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

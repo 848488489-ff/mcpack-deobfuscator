@@ -19,7 +19,9 @@ import java.awt.event.ActionListener;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
@@ -29,6 +31,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.concurrent.ExecutionException;
@@ -1192,7 +1195,11 @@ public class McpackDeobfuscator extends JFrame {
             return true;
         }
         if (args.length >= 1 && "--update".equals(args[0])) {
-            checkUpdate(lang);
+            updateSelf(lang);
+            return true;
+        }
+        if (args.length >= 1 && "--changelog".equals(args[0])) {
+            showChangelog(lang);
             return true;
         }
         if (args.length >= 1 && "--version".equals(args[0])) {
@@ -1446,38 +1453,221 @@ public class McpackDeobfuscator extends JFrame {
     }
 
     /**
-     * Check for a newer release against the GitHub API. The request is
-     * anonymous (no credentials, no Authorization header), only the public
-     * {@code releases/latest} endpoint.
+     * Self-update: check the latest GitHub release; if it is newer than the
+     * running tool, download the release JAR and replace this JAR (or save the
+     * new JAR next to it when the running JAR is locked, e.g. on Windows).
+     * The release notes (update log) are printed in every case.
      */
-    private static void checkUpdate(String lang) {
+    private static void updateSelf(String lang) {
         boolean zh = "chinese".equals(lang);
-        String latest = null;
-        String err = null;
-        try {
-            URL url = new URL("https://api.github.com/repos/848488489-ff/mcpack-deobfuscator/releases/latest");
-            // No Authorization header anywhere: anonymous request.
-            // TLS validation failures are reported as errors, never bypassed.
-            HttpURLConnection conn = openConn(url);
-            int code = conn.getResponseCode();
-            if (code == 200) {
-                latest = parseTagName(readAll(conn.getInputStream()));
-            } else {
-                err = "HTTP " + code;
-            }
-        } catch (Exception e) {
-            err = e.getMessage();
-        }
         Lang langMode = zh ? Lang.ZH : Lang.EN;
+        String json = fetchLatestReleaseJson();
+        if (json == null) {
+            System.out.println(Lang.tr(langMode, "cli.update.failed", "no release info"));
+            return;
+        }
+        String latest = parseTagName(json);
         if (latest == null) {
-            System.out.println(Lang.tr(langMode, "cli.update.failed", err == null ? "none" : err));
+            System.out.println(Lang.tr(langMode, "cli.update.failed", "no release info"));
             return;
         }
         System.out.println(Lang.tr(langMode, "cli.update.current", VERSION));
         System.out.println(Lang.tr(langMode, "cli.update.latest", latest));
-        System.out.println(compareVersions(latest, VERSION) > 0
-                ? Lang.tr(langMode, "cli.update.new", latest)
-                : Lang.tr(langMode, "cli.update.uptodate"));
+        if (compareVersions(latest, VERSION) <= 0) {
+            System.out.println(Lang.tr(langMode, "cli.update.uptodate"));
+            printChangelog(langMode, json);
+            return;
+        }
+        String jarUrl = findAssetUrl(json, ".jar");
+        if (jarUrl == null) {
+            System.out.println(Lang.tr(langMode, "cli.update.noasset"));
+            return;
+        }
+        System.out.println(Lang.tr(langMode, "cli.update.downloading", jarUrl));
+        try {
+            byte[] jar = downloadBytes(new URL(jarUrl));
+            Path tmp = Files.createTempFile("mcpack-update-", ".jar");
+            Files.write(tmp, jar);
+            Path self = locateSelfJar();
+            if (self != null && Files.isRegularFile(self)) {
+                try {
+                    Files.move(tmp, self, StandardCopyOption.REPLACE_EXISTING);
+                    System.out.println(Lang.tr(langMode, "cli.update.updated", latest));
+                } catch (IOException locked) {
+                    // The running JAR is locked (Windows keeps the classpath
+                    // jar open); save the new JAR beside it instead.
+                    Path alt = self.resolveSibling("mcpack-deobfuscator-" + latest + ".jar");
+                    Files.move(tmp, alt, StandardCopyOption.REPLACE_EXISTING);
+                    System.out.println(Lang.tr(langMode, "cli.update.replaceFailed",
+                            alt.toAbsolutePath()));
+                }
+            } else {
+                Path alt = Paths.get("mcpack-deobfuscator-" + latest + ".jar").toAbsolutePath();
+                Files.move(tmp, alt, StandardCopyOption.REPLACE_EXISTING);
+                System.out.println(Lang.tr(langMode, "cli.update.replaceFailed", alt));
+            }
+        } catch (Exception e) {
+            System.out.println(Lang.tr(langMode, "cli.update.failed", e.getMessage()));
+            return;
+        }
+        printChangelog(langMode, json);
+    }
+
+    /** Print the release notes (update log) of the latest release. */
+    private static void printChangelog(Lang langMode, String releaseJson) {
+        String body = jsonString(releaseJson, "body");
+        System.out.println();
+        if (body == null || body.isEmpty()) {
+            System.out.println(Lang.tr(langMode, "cli.changelog.empty"));
+        } else {
+            System.out.println(body);
+        }
+    }
+
+    /** Show only the update log (release notes) of the latest release. */
+    private static void showChangelog(String lang) {
+        boolean zh = "chinese".equals(lang);
+        Lang langMode = zh ? Lang.ZH : Lang.EN;
+        String json = fetchLatestReleaseJson();
+        if (json == null) {
+            System.out.println(Lang.tr(langMode, "cli.update.failed", "no release info"));
+            return;
+        }
+        String latest = parseTagName(json);
+        System.out.println(Lang.tr(langMode, "cli.changelog.title",
+                latest == null ? "?" : latest));
+        printChangelog(langMode, json);
+    }
+
+    /** Fetch the raw JSON of the latest release (anonymous, no credentials). */
+    private static String fetchLatestReleaseJson() {
+        try {
+            URL url = new URL("https://api.github.com/repos/848488489-ff/mcpack-deobfuscator/releases/latest");
+            HttpURLConnection conn = openConn(url);
+            int code = conn.getResponseCode();
+            return code == 200 ? readAll(conn.getInputStream()) : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Download a URL into a byte array. */
+    private static byte[] downloadBytes(URL url) throws Exception {
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setConnectTimeout(15000);
+        conn.setReadTimeout(120000);
+        conn.setRequestProperty("Accept", "application/octet-stream");
+        conn.setRequestProperty("User-Agent", "mcpack-deobfuscator/" + VERSION);
+        int code = conn.getResponseCode();
+        if (code != 200) {
+            throw new IOException("HTTP " + code);
+        }
+        return readAllBytes(conn.getInputStream());
+    }
+
+    private static byte[] readAllBytes(InputStream in) throws Exception {
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        byte[] buf = new byte[16384];
+        int n;
+        while ((n = in.read(buf)) != -1) {
+            bos.write(buf, 0, n);
+        }
+        return bos.toByteArray();
+    }
+
+    /** Location of the running JAR, or null when run from classes only. */
+    private static Path locateSelfJar() {
+        try {
+            java.net.URL loc = McpackDeobfuscator.class.getProtectionDomain()
+                    .getCodeSource().getLocation();
+            if ("file".equals(loc.getProtocol())) {
+                Path p = Paths.get(loc.toURI());
+                if (Files.isRegularFile(p)) {
+                    return p;
+                }
+            }
+        } catch (Exception ignored) {
+            // fall through to null
+        }
+        return null;
+    }
+
+    /** Extract a string field (with JSON escape decoding) from a JSON object. */
+    private static String jsonString(String json, String field) {
+        String key = "\"" + field + "\":\"";
+        int i = json == null ? -1 : json.indexOf(key);
+        if (i < 0) {
+            return null;
+        }
+        int start = i + key.length();
+        StringBuilder sb = new StringBuilder();
+        for (int j = start; j < json.length(); j++) {
+            char c = json.charAt(j);
+            if (c == '\\' && j + 1 < json.length()) {
+                char e = json.charAt(j + 1);
+                switch (e) {
+                    case 'n': sb.append('\n'); j++; break;
+                    case 't': sb.append('\t'); j++; break;
+                    case 'r': sb.append('\r'); j++; break;
+                    case 'b': sb.append('\b'); j++; break;
+                    case 'f': sb.append('\f'); j++; break;
+                    case 'u':
+                        if (j + 5 < json.length()) {
+                            try {
+                                sb.append((char) Integer.parseInt(
+                                        json.substring(j + 2, j + 6), 16));
+                                j += 5;
+                            } catch (NumberFormatException ex) {
+                                sb.append(e);
+                                j++;
+                            }
+                        } else {
+                            sb.append(e);
+                            j++;
+                        }
+                        break;
+                    default: sb.append(e); j++; break;
+                }
+            } else if (c == '"') {
+                return sb.toString();
+            } else {
+                sb.append(c);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Find the browser download URL of the first release asset whose name
+     * contains {@code namePart}.
+     */
+    private static String findAssetUrl(String json, String namePart) {
+        if (json == null) {
+            return null;
+        }
+        int p = 0;
+        while (true) {
+            int nk = json.indexOf("\"name\":\"", p);
+            if (nk < 0) {
+                return null;
+            }
+            int ns = nk + "\"name\":\"".length();
+            int ne = json.indexOf('"', ns);
+            if (ne < 0) {
+                return null;
+            }
+            String assetName = json.substring(ns, ne);
+            int uk = json.indexOf("\"browser_download_url\":\"", ne);
+            int nextName = json.indexOf("\"name\":\"", ne);
+            if (uk >= 0 && (nextName < 0 || uk < nextName)) {
+                int us = uk + "\"browser_download_url\":\"".length();
+                int ue = json.indexOf('"', us);
+                if (ue >= 0 && assetName.contains(namePart)) {
+                    return json.substring(us, ue);
+                }
+            }
+            p = ne;
+        }
     }
 
     /** Exit with a clear error if the input path does not exist. */

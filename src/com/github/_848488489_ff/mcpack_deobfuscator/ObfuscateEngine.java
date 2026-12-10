@@ -4,8 +4,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
@@ -257,7 +259,16 @@ public final class ObfuscateEngine {
             b = prependForgedEocd(b);
         }
 
-        Files.write(output, b);
+        // Write to a sibling ".tmp" and atomically replace the target only on
+        // success, so a failed run never leaves a truncated archive behind.
+        Path tmp = output.resolveSibling(output.getFileName().toString() + ".tmp");
+        try {
+            Files.write(tmp, b);
+        } catch (IOException e) {
+            Files.deleteIfExists(tmp);
+            throw e;
+        }
+        atomicReplace(tmp, output);
         ObfuscateResult r = new ObfuscateResult();
         r.entries = count;
         r.modified = modified;
@@ -266,6 +277,16 @@ public final class ObfuscateEngine {
         r.jsonMinified = obfCount[2];
         r.bytes = b.length;
         return r;
+    }
+
+    /** Atomically move {@code tmp} onto {@code output}, replacing any existing file. */
+    private static void atomicReplace(Path tmp, Path output) throws IOException {
+        try {
+            Files.move(tmp, output, StandardCopyOption.REPLACE_EXISTING,
+                    StandardCopyOption.ATOMIC_MOVE);
+        } catch (AtomicMoveNotSupportedException e) {
+            Files.move(tmp, output, StandardCopyOption.REPLACE_EXISTING);
+        }
     }
 
     /**
