@@ -1,5 +1,6 @@
 plugins {
     id 'com.android.application'
+    id 'org.jetbrains.kotlin.plugin.compose'
 }
 
 android {
@@ -26,19 +27,35 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
     }
 
     sourceSets {
         main {
-            // Reuse the desktop core engine sources; the Swing GUI entry point
-            // is excluded because Swing is unavailable on Android.
+            // Reuse the core engine sources (pure Java, no Swing) and the
+            // shared Compose UI (Kotlin). The old Swing GUI entry point was
+            // replaced by the Compose front end in ui-shared/.
             java.srcDirs = ['src/main/java', '../src']
-            java.exclude '**/McpackDeobfuscator.java'
+            kotlin.srcDirs = ['src/main/kotlin', '../ui-shared']
             assets.srcDirs = [layout.buildDirectory.dir('generated/assets').get().asFile]
         }
     }
+}
+
+kotlin {
+    jvmToolchain(27)
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11
+    }
+}
+
+dependencies {
+    implementation platform('androidx.compose:compose-bom:2026.09.00')
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.activity:activity-compose:1.13.0'
+    implementation 'androidx.compose.ui:ui-tooling-preview'
 }
 
 // The message bundles and version.json are classpath resources on desktop but

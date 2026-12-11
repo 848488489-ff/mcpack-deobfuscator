@@ -1,4 +1,5 @@
 out/
+.idea/
 *.class
 mcpack-deobfuscator.jar
 build/

@@ -1,56 +1,11 @@
 plugins {
-    id 'java'
-    id 'application'
     id 'com.android.application' version '9.5.3' apply false
+    id 'org.jetbrains.kotlin.jvm' version '2.5.0' apply false
+    id 'org.jetbrains.kotlin.android' version '2.5.0' apply false
+    id 'org.jetbrains.kotlin.plugin.compose' version '2.5.0' apply false
+    id 'org.jetbrains.compose' version '1.13.0' apply false
 }
 
 group = 'com.github._848488489_ff'
 def __vj = new groovy.json.JsonSlurper().parse(file('version.json'))
 version = __vj.version
-
-// Compile to Java 8 bytecode (run with JDK 8+; JDK 8 is what we build with).
-java {
-    sourceCompatibility = JavaVersion.VERSION_1_8
-    targetCompatibility = JavaVersion.VERSION_1_8
-}
-
-repositories {
-    mavenCentral()
-}
-
-// This project keeps its layout: Java sources + message bundles in src/,
-// version.json + LICENSE in the project root. No external dependencies.
-sourceSets {
-    main {
-        java {
-            srcDirs = ['src']
-            exclude '**/*.properties'
-        }
-        resources {
-            srcDirs = ['src', '.']
-            include 'messages_*.properties'
-            include 'version.json'
-            include 'LICENSE'
-            exclude '**/*.java'
-            exclude '**/*.class'
-            exclude 'out/**'
-            exclude '**/*.jar'
-            exclude '**/__MACOSX/**'
-        }
-    }
-}
-
-application {
-    mainClass = 'com.github._848488489_ff.mcpack_deobfuscator.McpackDeobfuscator'
-}
-
-jar {
-    archiveFileName = 'mcpack-deobfuscator.jar'
-    manifest {
-        attributes 'Main-Class': 'com.github._848488489_ff.mcpack_deobfuscator.McpackDeobfuscator'
-    }
-}
-
-tasks.withType(JavaCompile) {
-    options.encoding = 'UTF-8'
-}

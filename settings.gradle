@@ -9,3 +9,4 @@ pluginManagement {
 rootProject.name = 'mcpack-deobfuscator'
 
 include ':app'
+include ':desktop'
