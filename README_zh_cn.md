@@ -5,8 +5,8 @@
 </p>
 
 <p align="center">
-  <a href="README.md"><img src="https://img.shields.io/badge/lang-English-blue.svg" alt="English"></a>
-  <a href="README_zh_cn.md"><img src="https://img.shields.io/badge/lang-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-orange.svg" alt="简体中文"></a>
+  <a href="README.md"><img src="badges/badge-lang-en.svg" alt="English"></a>
+  <a href="README_zh_cn.md"><img src="badges/badge-lang-zh.svg" alt="简体中文"></a>
 </p>
 
 <p align="center">
