@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="180" viewBox="0 0 720 180" role="img" aria-label="Content-level deobfuscation: PNG, Ogg and JSON restored">
+  <title>Content-level deobfuscation: PNG, Ogg and JSON restored</title>
+  <defs>
+    <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f2f4f7"/>
+    </linearGradient>
+  </defs>
+  <!-- header -->
+  <text x="10" y="20" font-family="Verdana,DejaVu Sans,sans-serif" font-size="13" font-weight="bold" fill="#333333">Content-level restoration</text>
+
+  <!-- PNG row -->
+  <rect x="10" y="32" width="88" height="38" rx="8" fill="#e8f6ee" stroke="#2e9e5b" stroke-width="1.5"/>
+  <text x="54" y="56" font-family="Verdana,DejaVu Sans,sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#2e9e5b">PNG</text>
+  <rect x="104" y="32" width="240" height="38" rx="8" fill="url(#cg)" stroke="#d0d0d0" stroke-width="1.5"/>
+  <text x="224" y="51" font-family="Verdana,DejaVu Sans,sans-serif" font-size="10" text-anchor="middle" fill="#d21f1f">chunk CRC-32 XORed with a key</text>
+  <text x="224" y="64" font-family="Verdana,DejaVu Sans,sans-serif" font-size="10" text-anchor="middle" fill="#d21f1f">IDAT Adler-32 XORed</text>
+  <path d="M352 51 L372 51" fill="none" stroke="#8a8f98" stroke-width="2.5"/>
+  <path d="M372 51 L365 47 L365 55 Z" fill="#8a8f98"/>
+  <rect x="380" y="32" width="240" height="38" rx="8" fill="url(#cg)" stroke="#2e9e5b" stroke-width="1.5"/>
+  <text x="500" y="51" font-family="Verdana,DejaVu Sans,sans-serif" font-size="10" text-anchor="middle" fill="#2e9e5b">inflate IDAT, recompute Adler-32</text>
+  <text x="500" y="64" font-family="Verdana,DejaVu Sans,sans-serif" font-size="10" text-anchor="middle" fill="#2e9e5b">recompute every chunk CRC-32</text>
+
+  <!-- Ogg row -->
+  <rect x="10" y="76" width="88" height="38" rx="8" fill="#eef3fb" stroke="#007ec6" stroke-width="1.5"/>
+  <text x="54" y="100" font-family="Verdana,DejaVu Sans,sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#007ec6">Ogg</text>
+  <rect x="104" y="76" width="240" height="38" rx="8" fill="url(#cg)" stroke="#d0d0d0" stroke-width="1.5"/>
+  <text x="224" y="95" font-family="Verdana,DejaVu Sans,sans-serif" font-size="10" text-anchor="middle" fill="#d21f1f">page serial rewritten (+1)</text>
+  <text x="224" y="108" font-family="Verdana,DejaVu Sans,sans-serif" font-size="10" text-anchor="middle" fill="#d21f1f">granules mapped, bitrate forced -1</text>
+  <path d="M352 95 L372 95" fill="none" stroke="#8a8f98" stroke-width="2.5"/>
+  <path d="M372 95 L365 91 L365 99 Z" fill="#8a8f98"/>
+  <rect x="380" y="76" width="240" height="38" rx="8" fill="url(#cg)" stroke="#2e9e5b" stroke-width="1.5"/>
+  <text x="500" y="95" font-family="Verdana,DejaVu Sans,sans-serif" font-size="10" text-anchor="middle" fill="#2e9e5b">restore serial, un-map granules</text>
+  <text x="500" y="108" font-family="Verdana,DejaVu Sans,sans-serif" font-size="10" text-anchor="middle" fill="#2e9e5b">rewrite page CRC-32</text>
+
+  <!-- JSON row -->
+  <rect x="10" y="120" width="88" height="38" rx="8" fill="#fdf3e7" stroke="#c9510c" stroke-width="1.5"/>
+  <text x="54" y="144" font-family="Verdana,DejaVu Sans,sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#c9510c">JSON</text>
+  <rect x="104" y="120" width="240" height="38" rx="8" fill="url(#cg)" stroke="#d0d0d0" stroke-width="1.5"/>
+  <text x="224" y="139" font-family="Verdana,DejaVu Sans,sans-serif" font-size="10" text-anchor="middle" fill="#d21f1f">whitespace stripped</text>
+  <text x="224" y="152" font-family="Verdana,DejaVu Sans,sans-serif" font-size="10" text-anchor="middle" fill="#d21f1f">single-line minified</text>
+  <path d="M352 139 L372 139" fill="none" stroke="#8a8f98" stroke-width="2.5"/>
+  <path d="M372 139 L365 135 L365 143 Z" fill="#8a8f98"/>
+  <rect x="380" y="120" width="240" height="38" rx="8" fill="url(#cg)" stroke="#2e9e5b" stroke-width="1.5"/>
+  <text x="500" y="139" font-family="Verdana,DejaVu Sans,sans-serif" font-size="10" text-anchor="middle" fill="#2e9e5b">re-formatted (prettified)</text>
+  <text x="500" y="152" font-family="Verdana,DejaVu Sans,sans-serif" font-size="10" text-anchor="middle" fill="#2e9e5b">readable and editable again</text>
+</svg>

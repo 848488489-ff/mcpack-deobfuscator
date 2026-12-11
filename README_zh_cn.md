@@ -9,6 +9,13 @@
   <a href="README_zh_cn.md"><img src="https://img.shields.io/badge/lang-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-orange.svg" alt="简体中文"></a>
 </p>
 
+<p align="center">
+  <img src="badges/badge-version.svg" alt="版本 v1.3.0">
+  <img src="badges/badge-license.svg" alt="许可证 Unlicense">
+  <img src="badges/badge-jdk.svg" alt="Java JDK 8+">
+  <img src="badges/badge-platform.svg" alt="平台 GUI + CLI">
+</p>
+
 我的世界资源包反混淆工具（mcpack-deobfuscator）是一个 **Java** 命令行与
 图形界面工具，用于**反混淆**被 **PackSquash 及类似原理混淆器**混淆或保护的
 **Minecraft 资源包**——同时支持**基岩版**（`.mcpack`）与 **Java 版**
@@ -19,6 +26,11 @@
 
 它还提供完整性**检查**功能，以及可调参数的**混淆**模式（反混淆的逆操作），
 用于主动制造这类资源包。
+
+<p align="center">
+  <img src="badges/badge-bedrock.svg" alt="基岩版 .mcpack">
+  <img src="badges/badge-java.svg" alt="Java 版 .zip">
+</p>
 
 ## 支持的混淆器
 
@@ -67,7 +79,17 @@
 - **JSON 压缩**：空白被删除。反混淆会重新格式化（Prettify）文件，使其可读、
   可编辑。
 
+<p align="center">
+  <img src="content-restore-zh.svg" width="640" alt="内容级还原：PNG、Ogg、JSON 被还原">
+</p>
+
 ## 功能
+
+<p align="center">
+  <img src="badges/badge-check.svg" alt="检查 完整性">
+  <img src="badges/badge-deobfuscate.svg" alt="反混淆 PackSquash">
+  <img src="badges/badge-obfuscate.svg" alt="混淆 可调参数">
+</p>
 
 - **检查**：全面检测——条目数、本地头与中央目录元数据差异（文件名、大小、
   CRC）、伪目录条目、伪造 EOCD 签名、数据 CRC-32 校验、无法读取的条目——
@@ -91,6 +113,10 @@
   （`--content-ogg`），让图片仍正常而声音损坏。会去除 data descriptor，
   让本地头携带真实大小——这正是让严格解压软件拒绝、而 JVM（信任中央
   目录）仍能读取的关键。
+
+<p align="center">
+  <img src="workflow-deobfuscate-zh.svg" width="760" alt="反混淆工作流程：被混淆资源包、检查、反混淆、干净资源包">
+</p>
 
 ## 使用方法
 

@@ -9,6 +9,13 @@
   <a href="README_zh_cn.md"><img src="https://img.shields.io/badge/lang-Chinese-orange.svg" alt="Chinese"></a>
 </p>
 
+<p align="center">
+  <img src="badges/badge-version.svg" alt="version v1.3.0">
+  <img src="badges/badge-license.svg" alt="license Unlicense">
+  <img src="badges/badge-jdk.svg" alt="java JDK 8+">
+  <img src="badges/badge-platform.svg" alt="platform GUI + CLI">
+</p>
+
 mcpack-deobfuscator is a **Java** command-line and GUI tool that deobfuscates
 **Minecraft resource packs** — both **Bedrock** (`.mcpack`) and **Java Edition**
 (`.zip` resource packs) — that have been protected or obfuscated by
@@ -20,6 +27,11 @@ files actually open again.
 
 It also offers an integrity **check** and a tunable **obfuscate** mode (the
 inverse of deobfuscate) for producing such packs deliberately.
+
+<p align="center">
+  <img src="badges/badge-bedrock.svg" alt="Bedrock .mcpack">
+  <img src="badges/badge-java.svg" alt="Java Edition .zip">
+</p>
 
 ## Supported obfuscators
 
@@ -74,7 +86,17 @@ that strict extractors additionally fail on the extracted data:
 - **JSON minification**: whitespace is stripped. deobfuscate re-formats (prettifies)
   the file so it is readable and editable again.
 
+<p align="center">
+  <img src="content-restore.svg" width="640" alt="Content-level deobfuscation: PNG, Ogg and JSON restored">
+</p>
+
 ## Features
+
+<p align="center">
+  <img src="badges/badge-check.svg" alt="check integrity">
+  <img src="badges/badge-deobfuscate.svg" alt="deobfuscate PackSquash">
+  <img src="badges/badge-obfuscate.svg" alt="obfuscate tunable">
+</p>
 
 - **Check**: full inspection — entry count, local/central metadata divergence
   (names, sizes, CRC), fake directory entries, forged EOCD signature, data
@@ -100,6 +122,10 @@ that strict extractors additionally fail on the extracted data:
   the central directory) keeps reading it. Content obfuscation can be enabled
   **per type** (PNG / Ogg / JSON independently), e.g. obfuscate only Ogg
   (`--content-ogg`) so images stay fine while sounds break.
+
+<p align="center">
+  <img src="workflow-deobfuscate.svg" width="760" alt="Deobfuscation workflow: obfuscated pack, check, deobfuscate, clean pack">
+</p>
 
 ## Usage
 

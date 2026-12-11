@@ -28,6 +28,9 @@ non-English text:
 - the language-specific documentation pages that are explicitly labeled as a
   translation and linked from the English page (`README_zh_cn.md`,
   `docs/index_zh.html`);
+- the Chinese-language SVG diagram resources that are referenced only by the
+  Chinese documentation page (`content-restore-zh.svg`,
+  `workflow-deobfuscate-zh.svg`), used by `README_zh_cn.md`;
 - the Android localized string resources (`app/src/main/res/values-*/strings.xml`)
   and the in-app language switch, which exist to render the Android app and
   its launcher name in another language.
