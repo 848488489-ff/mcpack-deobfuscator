@@ -5,15 +5,15 @@
 </p>
 
 <p align="center">
-  <a href="README.md"><img src="badges/badge-lang-en.svg" alt="English"></a>
-  <a href="README_zh_cn.md"><img src="badges/badge-lang-zh.svg" alt="简体中文"></a>
+  <a href="README.md"><img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/lang/english.svg" alt="English"></a>
+  <a href="README_zh_cn.md"><img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/lang/chinese.svg" alt="简体中文"></a>
 </p>
 
 <p align="center">
-  <img src="badges/badge-version.svg" alt="版本 v1.3.0">
-  <img src="badges/badge-license.svg" alt="许可证 Unlicense">
-  <img src="badges/badge-jdk.svg" alt="Java JDK 8+">
-  <img src="badges/badge-platform.svg" alt="平台 GUI + CLI">
+  <img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/meta/version.svg" alt="版本 v1.3.0">
+  <img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/licenses/unlicense.svg" alt="许可证 Unlicense">
+  <img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/meta/jdk-8.svg" alt="Java JDK 8+">
+  <img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/meta/gui-cli.svg" alt="平台 GUI + CLI">
 </p>
 
 我的世界资源包反混淆工具（mcpack-deobfuscator）是一个 **Java** 命令行与
@@ -28,8 +28,8 @@
 用于主动制造这类资源包。
 
 <p align="center">
-  <img src="badges/badge-bedrock.svg" alt="基岩版 .mcpack">
-  <img src="badges/badge-java.svg" alt="Java 版 .zip">
+  <img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/meta/bedrock.svg" alt="基岩版 .mcpack">
+  <img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/meta/java-edition.svg" alt="Java 版 .zip">
 </p>
 
 ## 支持的混淆器
@@ -86,9 +86,9 @@
 ## 功能
 
 <p align="center">
-  <img src="badges/badge-check.svg" alt="检查 完整性">
-  <img src="badges/badge-deobfuscate.svg" alt="反混淆 PackSquash">
-  <img src="badges/badge-obfuscate.svg" alt="混淆 可调参数">
+  <img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/status/check-integrity.svg" alt="检查 完整性">
+  <img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/status/deobfuscate-packsquash.svg" alt="反混淆 PackSquash">
+  <img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/status/obfuscate-tunable.svg" alt="混淆 可调参数">
 </p>
 
 - **检查**：全面检测——条目数、本地头与中央目录元数据差异（文件名、大小、

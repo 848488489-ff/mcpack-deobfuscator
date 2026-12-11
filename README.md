@@ -5,15 +5,15 @@
 </p>
 
 <p align="center">
-  <a href="README.md"><img src="badges/badge-lang-en.svg" alt="English"></a>
-  <a href="README_zh_cn.md"><img src="badges/badge-lang-zh.svg" alt="Chinese"></a>
+  <a href="README.md"><img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/lang/english.svg" alt="English"></a>
+  <a href="README_zh_cn.md"><img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/lang/chinese.svg" alt="Chinese"></a>
 </p>
 
 <p align="center">
-  <img src="badges/badge-version.svg" alt="version v1.3.0">
-  <img src="badges/badge-license.svg" alt="license Unlicense">
-  <img src="badges/badge-jdk.svg" alt="java JDK 8+">
-  <img src="badges/badge-platform.svg" alt="platform GUI + CLI">
+  <img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/meta/version.svg" alt="version v1.3.0">
+  <img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/licenses/unlicense.svg" alt="license Unlicense">
+  <img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/meta/jdk-8.svg" alt="java JDK 8+">
+  <img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/meta/gui-cli.svg" alt="platform GUI + CLI">
 </p>
 
 mcpack-deobfuscator is a **Java** command-line and GUI tool that deobfuscates
@@ -29,8 +29,8 @@ It also offers an integrity **check** and a tunable **obfuscate** mode (the
 inverse of deobfuscate) for producing such packs deliberately.
 
 <p align="center">
-  <img src="badges/badge-bedrock.svg" alt="Bedrock .mcpack">
-  <img src="badges/badge-java.svg" alt="Java Edition .zip">
+  <img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/meta/bedrock.svg" alt="Bedrock .mcpack">
+  <img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/meta/java-edition.svg" alt="Java Edition .zip">
 </p>
 
 ## Supported obfuscators
@@ -93,9 +93,9 @@ that strict extractors additionally fail on the extracted data:
 ## Features
 
 <p align="center">
-  <img src="badges/badge-check.svg" alt="check integrity">
-  <img src="badges/badge-deobfuscate.svg" alt="deobfuscate PackSquash">
-  <img src="badges/badge-obfuscate.svg" alt="obfuscate tunable">
+  <img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/status/check-integrity.svg" alt="check integrity">
+  <img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/status/deobfuscate-packsquash.svg" alt="deobfuscate PackSquash">
+  <img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/status/obfuscate-tunable.svg" alt="obfuscate tunable">
 </p>
 
 - **Check**: full inspection — entry count, local/central metadata divergence
