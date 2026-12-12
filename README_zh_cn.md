@@ -40,6 +40,8 @@
   文件的内容级混淆。
 
   <img src="packsquash-rejected.svg" width="300" height="75" alt="PackSquash 已被反混淆">
+  <br>
+  <img src="packsquash-rejected2.svg" width="600" height="60" alt="PackSquash 保护已被拒绝">
 
 - **类似原理的混淆器**——任何以同类方式保护资源包的工具：本地头与中央
   目录元数据不一致（文件名被改写、大小/CRC-32 被修改）、伪目录条目、伪造

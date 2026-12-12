@@ -42,6 +42,8 @@ following, among others:
   content-level obfuscation of the stored PNG / Ogg / JSON files.
 
   <img src="packsquash-rejected.svg" width="300" height="75" alt="PackSquash deobfuscated">
+  <br>
+  <img src="packsquash-rejected2.svg" width="600" height="60" alt="PackSquash protection rejected">
 
 - **Similar obfuscators** — any tool that protects packs with the same class of
   damage: local/central metadata mismatch (rewritten names, altered sizes or
