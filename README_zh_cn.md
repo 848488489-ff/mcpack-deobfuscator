@@ -5,6 +5,10 @@
 </p>
 
 <p align="center">
+  <img src="deobf.png" width="600" alt="DEOBF? —— 一只乌鸦问出了显而易见的问题">
+</p>
+
+<p align="center">
   <a href="README.md"><img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/lang/english.svg" alt="English"></a>
   <a href="README_zh_cn.md"><img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/lang/chinese.svg" alt="简体中文"></a>
 </p>

@@ -5,6 +5,10 @@
 </p>
 
 <p align="center">
+  <img src="deobf.png" width="600" alt="DEOBF? — a crow asking the obvious question">
+</p>
+
+<p align="center">
   <a href="README.md"><img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/lang/english.svg" alt="English"></a>
   <a href="README_zh_cn.md"><img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/lang/chinese.svg" alt="Chinese"></a>
 </p>
