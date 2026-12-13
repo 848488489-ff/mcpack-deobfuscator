@@ -10,7 +10,6 @@
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/meta/version.svg" alt="版本 v1.3.0">
   <img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/licenses/unlicense.svg" alt="许可证 Unlicense">
   <img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/meta/jdk-8.svg" alt="Java JDK 8+">
   <img src="https://raw.githubusercontent.com/848488489-ff/svg-assets/main/meta/gui-cli.svg" alt="平台 GUI + CLI">
