@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="deobf.png" width="600" alt="DEOBF? — a crow asking the obvious question">
+  <img src="deobf.jpg" width="600" alt="Deobf? — a bird asking the obvious question">
 </p>
 
 <p align="center">
